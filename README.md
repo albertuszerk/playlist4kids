@@ -15,7 +15,7 @@ Kinder wollen ihre Lieblingslieder und Playlisten hören – doch im Alltag land
 **X-Playlist for Kids** trennt Musik konsequent vom Bildschirm:
 
 * **Kein Smartphone im Kinderzimmer:** Bedienung per 6-Bit-Tastenleiste (mit aktivem 3-Pin-Piezo und Status-LED) sowie über Offline-Kopfhörer mit microSD-Kartenslot.
-* **Kein Abo, keine Cloud, kein Algorithmus:** Alle Dateien liegen lokal im eigenen Heimnetz.
+* **Kein Abo, keine Cloud-Abhängigkeit beim Hören, kein Algorithmus:** Alle Dateien liegen lokal im eigenen Heimnetz.
 * **Entlastung für Eltern:** Das Eltern-Handy bleibt liegen – die Kinder steuern ihre Playlisten selbstständig.
 
 ---
@@ -67,9 +67,9 @@ Jeder Kinder-Node läuft auf einem **Raspberry Pi (mind. 1 GB RAM, empfohlen Pi 
 
 ## Konfiguration, Kindersicherheit & Langzeit-Archiv
 
-* **Flache Master-Konfiguration (`.env`):** Jeder Pi wird über eine einzige `.env`-Datei mit ausgeschriebenen Pfaden (ohne verschachtelte Variablen) sowie klar getrennten Skripten (`setup.sh` und `uninstall.sh`) eingerichtet und bei Bedarf sauber zurückgebaut.
-* **Löschschutz pro Kind (`ALLOW_CHILD_DELETE`):** Über `true`/`false` lässt sich pro Node festlegen, ob Dateien gelöscht werden dürfen oder die Sammlung geschützt bleibt.
-* **20-Jahre-Backup-Strategie:** Nächtliche Navidrome-SQLite-Snapshots (`.db`) kombiniert mit menschenlesbaren Klartext-Playlisten (`.m3u`) in getrennten Ordnern (`/soulseek/namekindX/` und `/soulseek/namekindX-playlist/`).
+* **Flache Master-Konfiguration (`.env`):** Jeder Pi wird über eine einzige `.env`-Datei mit vollständig ausgeschriebenen Pfaden (ohne verschachtelte Parameter) sowie klar getrennten Skripten (`setup.sh` und `uninstall.sh`) eingerichtet und bei Bedarf sauber zurückgebaut.
+* **Löschschutz pro Kind (`ALLOW_CHILD_DELETE`):** Über `true` oder `false` lässt sich pro Node festlegen, ob Dateien gelöscht werden dürfen oder die Sammlung vor versehentlichem Entfernen geschützt bleibt.
+* **Langzeit-Backup mit Cloud-Historie (feste Dateinamen ohne Zeitstempel):** Alle MP3-Dateien, Klartext-Playlisten (`.m3u`) und Navidrome-Datenbank-Snapshots (`.db`) liegen sauber getrennt unter `/soulseek/namekindX/` und `/soulseek/namekindX-playlist/` und werden automatisch in die Cloud synchronisiert. Die Dateien tragen bewusst **kein Datum und keine Uhrzeit** im Namen (z. B. `navidrome-backup.db` sowie sprechend benannte Playlisten wie `lieblingssongs.m3u`), sondern werden gezielt unter demselben Namen aktualisiert. Die Generationen-Historie übernimmt die Cloud selbst: Wer nach 10 oder 20 Jahren in den Ordner schaut, sieht sofort die echten Playlist-Namen statt tausender Datumsdateien – und ältere Stände von einem beliebigen Tag bleiben über den Cloud-Versionsverlauf jederzeit wiederherstellbar.
 
 ![Zentrale Konfiguration über .env sowie setup.sh und uninstall.sh](images/zentrale-konfiguration.jpg)
 
@@ -86,3 +86,30 @@ playlist4kids/
 ├── setup.sh           # Automatische Einrichtung eines Pi-Nodes
 ├── uninstall.sh       # Saubere Deinstallation / Rückbau
 └── images/            # Projektgrafiken & technische SVG-Schemen
+```
+
+---
+
+## Bildergalerie
+
+Weitere Einblicke in Alltag, Technik und Praxistipps rund um **X-Playlist for Kids**:
+
+| | |
+| :---: | :---: |
+| ![Ruhe und Gelassenheit dank X-Playlist for Kids](images/ruhe-und-gelassenheit-dank-playlist4kids.jpg)<br>**Ruhe & Gelassenheit:** Familienabend ohne Bildschirm-Diskussionen | ![X-Playlist for Kids reduziert Bildschirmzeit](images/playlist4kids-reduziert-screentime.jpg)<br>**Weniger Bildschirmzeit:** Handy und Tablet bleiben im Körbchen |
+| ![Das Eltern-Smartphone bleibt unberührt](images/eltern-smartphone-bleibt-in-.jpg)<br>**Eltern-Entlastung:** Das Smartphone muss nicht mehr ausgeliehen werden | ![Handyfreier Einsatz für Gruppen und Unterricht](images/playlist4kids-fuer-den-handyfreien-schulunterricht.jpg)<br>**Handyfrei vernetzt:** Auch für Gruppen und handyfreien Schulunterricht |
+| ![Innenleben und Verkabelung der DIY-Musikbox](images/diy-musikbox2.jpg)<br>**Blick ins Innere:** Saubere Verkabelung der Tasten am Pi | ![Automatische Synchronisation und Sicherung](images/sync-und-cloud-sicherung.jpg)<br>**Sync & Cloud-Historie:** Automatischer Abgleich und Generationen-Backup |
+| ![Soulseek-Suchfilter-Trick bei blockierten Künstlernamen](images/such-tricks.jpg)<br>**Such-Trick:** Bei `0` Treffern nach dem Songtitel suchen (siehe [FAQ.md](FAQ.md)) | ![Ressourcen-Check: RAM, Netzteil und WLAN-Powersave](images/ressourcen-check.jpg)<br>**Ressourcen-Check:** Mind. 1 GB RAM, 2,5 A Netzteil & `wifi.powersave = 2` |
+
+---
+
+## Weiterführende Dokumentation
+
+* **[HARDWARE.md](HARDWARE.md)** – Exakte Pinbelegung, 6-Bit-Tastenleiste, 3-Pin-Piezo, Status-LED und alle 4 SVG-Lötschemen
+* **[FAQ.md](FAQ.md)** – Soulseek-Suchfilter-Trick bei Megastars, WLAN-Powersave-Fix (`wifi.powersave = 2`), RAM-Erfahrungen, Cloud-Historie und Peers einfach erklärt
+
+---
+
+## Lizenz
+
+Dieses Projekt steht unter der im Repository hinterlegten Open-Source-Lizenz.
