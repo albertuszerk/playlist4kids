@@ -1,136 +1,115 @@
-# Häufige Fragen & Praxistipps (FAQ) – X-Playlist for Kids
+![X-Playlist for Kids Banner](images/playlist4kids-banner.jpg)
 
-[← Zurück zur Übersicht (README.md)](README.md) · [Hardware- & Lötanleitung (HARDWARE.md)](HARDWARE.md)
+# X-Playlist for Kids – Die bildschirmfreie Kinder-Musikbox
 
-Hier findest du bewährte Tricks aus der Praxis, Erklärungen für Kinder und Eltern sowie Lösungen für typische Stolperfallen rund um **Soulseek (`slskd`)**, **Navidrome**, **Syncthing** und den **Raspberry Pi**.
-
----
-
-## Inhaltsverzeichnis
-
-1. [Warum liefert Soulseek bei manchen Weltstars «0 Treffer»? (Der Such-Trick)](#1-warum-liefert-soulseek-bei-manchen-weltstars-0-treffer-der-such-trick)
-2. [Was sind eigentlich «Peers»? (Einfach erklärt)](#2-was-sind-eigentlich-peers-einfach-erklärt)
-3. [Welche Hardware brauche ich wirklich? (Pi Zero 2 W vs. Pi 3/4)](#3-welche-hardware-brauche-ich-wirklich-pi-zero-2-w-vs-pi-34)
-4. [Warum bricht das WLAN bei Downloads ab (`No route to host`)?](#4-warum-bricht-das-wlan-bei-downloads-ab-no-route-to-host)
-5. [Warum haben Backup-Dateien bewusst KEIN Datum im Namen?](#5-warum-haben-backup-dateien-bewusst-kein-datum-im-namen)
-6. [Wie schütze ich die Musiksammlung vor versehentlichem Löschen?](#6-wie-schütze-ich-die-musiksammlung-vor-versehentlichem-löschen)
-7. [Warum sind alle Pfade in der `.env` vollständig ausgeschrieben?](#7-warum-sind-alle-pfade-in-der-env-vollständig-ausgeschrieben)
-8. [Wie kommen die Lieder auf die Offline-Kopfhörer?](#8-wie-kommen-die-lieder-auf-die-offline-kopfhörer)
-9. [Was tun, wenn ein bestimmtes Album gar nicht auffindbar ist?](#9-was-tun-wenn-ein-bestimmtes-album-gar-nicht-auffindbar-ist)
+Bildschirmfreies Multi-Pi-Musiksystem für Familien – mit **slskd**, **Navidrome**, **Syncthing**, Löschschutz, microSD-Kopfhörern und Langzeit-Backup.
 
 ---
 
-## 1. Warum liefert Soulseek bei manchen Weltstars «0 Treffer»? (Der Such-Trick)
+## Warum dieses Projekt?
 
-Beim Praxistest mit 50 Wunschkünstlern fiel sofort auf: Selbst kleinere Künstler und lokale Bands aus dem deutschsprachigen Raum liefern dutzende bis hunderte Treffer – doch ausgerechnet bei einigen globalen Megastars (z. B. **Lady Gaga**, **Beyoncé**, **Adele** oder **Rihanna**) zeigt `slskd` exakt **0 Ergebnisse**.
+Kinder wollen ihre Lieblingslieder und Playlisten hören – doch im Alltag landet dafür fast immer das Eltern-Smartphone in Kinderhänden. Kurz darauf laufen Videos, Werbung und endlose Vorschläge statt einfach nur Musik.
 
-**Der Grund:** Das Soulseek-Netzwerk filtert bestimmte, sehr bekannte Künstlernamen serverseitig aus der direkten Suche heraus. Die Dateien selbst sind aber bei tausenden Nutzern vorhanden.
+![Bildschirmstress vs. entspanntes Hören per Knopfdruck](images/die-bildschirmfreie-kinder-musikbox.jpg)
 
-![Soulseek-Suchfilter-Trick: Bei 0 Treffern nach dem Songtitel suchen](images/such-tricks.jpg)
+**X-Playlist for Kids** trennt Musik konsequent vom Bildschirm:
 
-**Die Lösung (Pflicht-Trick):**
-* Suche **nicht nach dem Künstlernamen**, sondern direkt nach dem **Songtitel** oder dem **Albumnamen**.
-* *Beispiele:*
-  * Statt `Adele` → `Rolling in the Deep` oder `21` suchen.
-  * Statt `Lady Gaga` → `Poker Face` oder `Bad Romance` suchen.
-  * Statt `Rihanna` → `Umbrella` oder `Diamonds` suchen.
-  * Statt `Beyoncé` → `Halo` oder `Crazy in Love` suchen.
-* **Tipp:** Schreibfehler oder zusätzliche Wörter weglassen – oft reichen die 2–3 markantesten Wörter aus dem Songtitel.
+* **Kein Smartphone im Kinderzimmer:** Bedienung per 6-Bit-Tastenleiste (mit aktivem 3-Pin-Piezo und Status-LED) sowie über Offline-Kopfhörer mit microSD-Kartenslot.
+* **Kein Abo, keine Cloud-Abhängigkeit beim Hören, kein Algorithmus:** Alle Dateien liegen lokal im eigenen Heimnetz.
+* **Entlastung für Eltern:** Das Eltern-Handy bleibt liegen – die Kinder steuern ihre Playlisten selbstständig.
 
 ---
 
-## 2. Was sind eigentlich «Peers»? (Einfach erklärt)
+## Systemarchitektur (Multi-Pi-Verbund)
 
-Bei Diensten wie Spotify liegt alle Musik auf riesigen zentralen Firmen-Servern. **Soulseek (`slskd`)** funktioniert anders: Es gibt keinen zentralen Musikserver, sondern ein direktes Tauschnetzwerk von Musik-Fans auf der ganzen Welt.
+Das System besteht aus einem zentralen **Admin-Pi** und bis zu drei unabhängigen **Kinder-Pis**, die ihre Musikordner lokal über **Syncthing** abgleichen:
 
-* **Peers** (englisch für *Gleichgesinnte*) sind schlicht die Computer anderer Musik-Fans, die gerade online sind und ihre Musiksammlung direkt teilen.
-* **Kurz für Kinder erklärt:** *«Peers sind Musik-Fans weltweit, die ihre Lieder direkt miteinander teilen.»*
-* **Gut zu wissen:** Da echte Menschen dahinterstecken, schwankt die Anzahl der Treffer je nach Tageszeit. Bei seltenen oder lokalen Künstlern lohnt es sich, die Suche **abends** noch einmal zu wiederholen – dann sind deutlich mehr europäische Peers online.
+| Knoten | Rolle | Aufgaben |
+| :--- | :--- | :--- |
+| **`pi-admin1`** | Verwaltung & Zentrale | Musiksuche über `slskd` (Soulseek), zentrale Übersicht, Backup-Master |
+| **`pi-kind1`** | Kinder-Node 1 | Eigenes Navidrome, eigene Ordner, 6-Tasten-Steuerung, microSD-Export |
+| **`pi-kind2`** | Kinder-Node 2 | Eigenes Navidrome, eigene Ordner, 6-Tasten-Steuerung, microSD-Export |
+| **`pi-kind3`** | Kinder-Node 3 | Eigenes Navidrome, eigene Ordner, 6-Tasten-Steuerung, microSD-Export |
 
----
-
-## 3. Welche Hardware brauche ich wirklich? (Pi Zero 2 W vs. Pi 3/4)
-
-Unsere Praxistests haben gezeigt: Der komplette Stack aus **`slskd` + `Navidrome` + `Syncthing`** läuft zwar theoretisch auch auf einem **Raspberry Pi Zero 2 W (512 MB RAM)**, bewegt sich dort aber dauerhaft im Swap-Grenzbereich und reagiert bei gleichzeitigen Downloads und Syncthing-Abgleichen spürbar träge.
-
-![Ressourcen-Check: Mindestens 1 GB RAM, 2,5-A-Netzteil und deaktivierter WLAN-Powersave](images/ressourcen-check.jpg)
-
-**Empfehlung für den stabilen Familien-Alltag:**
-* **Arbeitsspeicher:** Mindestens **1 GB RAM** (z. B. **Raspberry Pi 3B, 3B+ oder Pi 4**).
-* **Stromversorgung:** Ein echtes, stabilisiertes **5 V / mind. 2,5 A Netzteil** (keine schwachen Handy-Ladegeräte – Unterspannung führt zu plötzlichen Neustarts und defekten SD-Karten).
-* **Speicherkarte:** Eine zuverlässige Marken-microSD (Class 10 / A1 oder A2, 32 GB bis 128 GB).
+![Zentrale Verwaltung durch den Admin-Pi für alle Kinder-Nodes](images/verantwortlich-ist-der-admin.jpg)
 
 ---
 
-## 4. Warum bricht das WLAN bei Downloads ab (`No route to host`)?
+## So funktioniert der Workflow
 
-Auf aktuellen Raspberry-Pi-OS-Systemen schaltet der NetworkManager das WLAN-Modul gerne in einen Energiesparmodus. Sobald `slskd` oder `Syncthing` viele gleichzeitige Verbindungen aufbauen, «schläft» der WLAN-Chip weg – der Pi ist im Netz nicht mehr erreichbar (`No route to host`) und Downloads brechen ab.
+### 1. Musik finden mit `slskd` (Soulseek)
 
-**Die dauerhafte Lösung:** WLAN-Powersave über NetworkManager fest abschalten (`wifi.powersave = 2`). Das `setup.sh`-Skript übernimmt dies automatisch.
+Neue Wunschmusik wird zentral über die Weboberfläche von `slskd` im Peer-to-Peer-Netzwerk gesucht und direkt im passenden Kinderordner abgelegt.
 
-**Manuelle Einrichtung (WLAN-Powersave dauerhaft deaktivieren):**
-```bash
-printf '[connection]\nwifi.powersave = 2\n' | sudo tee /etc/NetworkManager/conf.d/99-wifi-powersave-off.conf && sudo systemctl restart NetworkManager
+![Musikbeschaffung über den Soulseek-MP3-Pool](images/soulseek-mp3-pool.jpg)
+
+### 2. Playlisten verwalten mit Navidrome
+
+**Navidrome** indiziert die lokale Musiksammlung automatisch. Die Playlisten lassen sich sauber pro Kind pflegen und direkt auf die 6 Tasten der Musikbox legen.
+
+![Playlisten erstellen mit Navidrome und auf die 6 Tasten legen](images/playlisten-erstellen-mit-navidrome.jpg)
+
+### 3. Bildschirmfrei hören über microSD-Kopfhörer
+
+Für unterwegs oder ruhige Momente werden die gewünschten Songs am Pi auf eine microSD-Karte kopiert und direkt in den Kopfhörer gesteckt – ganz ohne Handy, WLAN oder Bildschirm.
+
+![Songs werden auf die microSD-Karte kopiert und direkt im Kopfhörer abgespielt](images/songs-sind-auf-der-mikrosd-karte.jpg)
+
+### 4. Hardware & DIY-Aufbau
+
+Jeder Kinder-Node läuft auf einem **Raspberry Pi (mind. 1 GB RAM, empfohlen Pi 3B / 3B+ / 4)** mit stabilem **5 V / 2,5 A Netzteil**, einer **6-Bit-Button-Leiste (7 Kabel)**, einem **aktiven 3-Pin-Piezo-Modul** und einer **grünen Status-LED (mit 330 Ω Vorwiderstand)**.
+
+![DIY-Aufbau der vier Kinder-Musikboxen in der Werkstatt](images/diy-musikbox1.jpg)
+
+> Alle exakten SVG-Lötschemen, die geprüfte GPIO-Pinbelegung und die Stückliste findest du in der **[Hardware- & Lötanleitung (HARDWARE.md)](HARDWARE.md)**.
+
+---
+
+## Konfiguration, Kindersicherheit & Langzeit-Archiv
+
+* **Flache Master-Konfiguration (`.env`):** Jeder Pi wird über eine einzige `.env`-Datei mit vollständig ausgeschriebenen Pfaden (ohne verschachtelte Parameter) sowie klar getrennten Skripten (`setup.sh` und `uninstall.sh`) eingerichtet und bei Bedarf sauber zurückgebaut.
+* **Löschschutz pro Kind (`ALLOW_CHILD_DELETE`):** Über `true` oder `false` lässt sich pro Node festlegen, ob Dateien gelöscht werden dürfen oder die Sammlung vor versehentlichem Entfernen geschützt bleibt.
+* **Langzeit-Backup als Jahres-Zeitkapsel + Cloud-Historie:** Alle MP3-Dateien, Klartext-Playlisten (`.m3u`) und der Navidrome-Datenbank-Snapshot (`navidrome-backup.db`) liegen sauber getrennt unter `/soulseek/namekindX/` und `/soulseek/namekindX-playlist/` und werden in die Cloud synchronisiert. Die Playlisten tragen bewusst **nur die Jahreszahl** im Namen (z. B. `My-Fav-List-2026.m3u`, `My-Fav-List-2027.m3u`, `My-Fav-List-2028.m3u`) – innerhalb eines Jahres überschreibt der Export dieselbe Datei (tägliche Änderungen sichert die Cloud-Historie), am Jahreswechsel entsteht automatisch die nächste Zeitkapsel. So sieht das Kind auch nach 10 oder 20 Jahren auf einen Blick und unabhängig von jeder Cloud-Historie, welche Lieder in welchem Jahr seine Favoriten waren.
+
+![Zentrale Konfiguration über .env sowie setup.sh und uninstall.sh](images/zentrale-konfiguration.jpg)
+
+---
+
+## Projektstruktur
+
+```text
+playlist4kids/
+├── README.md          # Projektübersicht (diese Seite)
+├── HARDWARE.md        # Stückliste, GPIO-Belegung & SVG-Lötschemen
+├── FAQ.md             # Praxistipps (Soulseek-Filter, WLAN-Fix, Peers)
+├── .env.example       # Vorlage für die flache Master-Konfiguration
+├── setup.sh           # Automatische Einrichtung eines Pi-Nodes
+├── uninstall.sh       # Saubere Deinstallation / Rückbau
+└── images/            # Projektgrafiken & technische SVG-Schemen
 ```
 
 ---
 
-> **ACHTUNG – DEINSTALLATION / RÜCKBAU:** Der folgende Befehl **entfernt** die WLAN-Powersave-Konfiguration wieder und stellt das Standardverhalten von Raspberry Pi OS her:
-```bash
-sudo rm -f /etc/NetworkManager/conf.d/99-wifi-powersave-off.conf && sudo systemctl restart NetworkManager
-```
+## Bildergalerie
+
+Weitere Einblicke in Alltag, Technik und Praxistipps rund um **X-Playlist for Kids**:
+
+| | |
+| :---: | :---: |
+| ![Ruhe und Gelassenheit dank X-Playlist for Kids](images/ruhe-und-gelassenheit-dank-playlist4kids.jpg)<br>**Ruhe & Gelassenheit:** Familienabend ohne Bildschirm-Diskussionen | ![X-Playlist for Kids reduziert Bildschirmzeit](images/playlist4kids-reduziert-screentime.jpg)<br>**Weniger Bildschirmzeit:** Handy und Tablet bleiben im Körbchen |
+| ![Das Eltern-Smartphone bleibt unberührt](images/eltern-smartphone-bleibt-in-.jpg)<br>**Eltern-Entlastung:** Das Smartphone muss nicht mehr ausgeliehen werden | ![Handyfreier Einsatz für Gruppen und Unterricht](images/playlist4kids-fuer-den-handyfreien-schulunterricht.jpg)<br>**Handyfrei vernetzt:** Auch für Gruppen und handyfreien Schulunterricht |
+| ![Innenleben und Verkabelung der DIY-Musikbox](images/diy-musikbox2.jpg)<br>**Blick ins Innere:** Saubere Verkabelung der Tasten am Pi | ![Automatische Synchronisation und Sicherung](images/sync-und-cloud-sicherung.jpg)<br>**Sync & Jahres-Zeitkapsel:** Automatischer Abgleich und Langzeit-Archiv |
+| ![Soulseek-Suchfilter-Trick bei blockierten Künstlernamen](images/such-tricks.jpg)<br>**Such-Trick:** Bei `0` Treffern nach dem Songtitel suchen (siehe [FAQ.md](FAQ.md)) | ![Ressourcen-Check: RAM, Netzteil und WLAN-Powersave](images/ressourcen-check.jpg)<br>**Ressourcen-Check:** Mind. 1 GB RAM, 2,5 A Netzteil & `wifi.powersave = 2` |
 
 ---
 
-## 5. Warum haben Backup-Dateien bewusst KEIN Datum im Namen?
+## Weiterführende Dokumentation
 
-Viele Backup-Skripte erzeugen Dateien wie `2026-12-21_03-00_navidrome.db` oder `2026-12-21_lieblingssongs.m3u`. Nach einigen Jahren liegen tausende unübersichtliche Dateien im Ordner.
-
-**Unsere 20-Jahre-Backup-Strategie setzt konsequent auf die Cloud-Historie:**
-
-![Synchronisation und Cloud-Historie statt Datums-Flut](images/sync-und-cloud-sicherung.jpg)
-
-* **Saubere Trennung:** Musikdateien und Playlisten liegen in klar getrennten Ordnern (`/soulseek/namekindX/` und `/soulseek/namekindX-playlist/`).
-* **Feste, sprechende Dateinamen:** Der nächtliche Navidrome-Datenbank-Snapshot heisst immer gleich (z. B. `navidrome-backup.db`), und jede exportierte Klartext-Playlist trägt schlicht ihren echten Namen (z. B. `lieblingssongs.m3u`, `einschlafen.m3u`).
-* **Generationen übernimmt die Cloud:** Da MP3-Dateien, `.m3u`-Playlisten und Datenbank-Backup am Ende in die Cloud synchronisiert werden, übernimmt deren Versionsverlauf automatisch das Generationen-Backup.
-* **Der Vorteil nach 10 oder 20 Jahren:** Schaut dein Kind als junger Erwachsener in den Ordner, sieht es sofort seine echten Playlist-Namen im menschenlesbaren Klartext (`.m3u`) – und jeder ältere Stand von einem früheren Tag lässt sich bei Bedarf jederzeit über den Cloud-Versionsverlauf derselben Datei wiederherstellen.
+* **[HARDWARE.md](HARDWARE.md)** – Exakte Pinbelegung, 6-Bit-Tastenleiste, 3-Pin-Piezo, Status-LED und alle 4 SVG-Lötschemen
+* **[FAQ.md](FAQ.md)** – Soulseek-Suchfilter-Trick bei Megastars, WLAN-Powersave-Fix (`wifi.powersave = 2`), RAM-Erfahrungen, Jahres-Zeitkapsel und Peers einfach erklärt
 
 ---
 
-## 6. Wie schütze ich die Musiksammlung vor versehentlichem Löschen?
+## Lizenz
 
-Über den Parameter `ALLOW_CHILD_DELETE` in der jeweiligen `.env`-Datei lässt sich pro Kinder-Node steuern, wie streng die Sammlung geschützt wird:
-
-* `ALLOW_CHILD_DELETE=false` → **Schutz aktiv (Standard für jüngere Kinder):** Versehentliches Entfernen von Songs oder Ordnern wird verhindert.
-* `ALLOW_CHILD_DELETE=true` → **Freigegeben (für ältere Kinder/Jugendliche):** Das Kind darf seine eigene Musiksammlung selbst aufräumen.
-
-Zusätzlich bleiben gelöschte Dateien im Notfall über den Admin-Pi und die Cloud-Historie wiederherstellbar.
-
----
-
-## 7. Warum sind alle Pfade in der `.env` vollständig ausgeschrieben?
-
-In der Master-Konfiguration (`.env`) verzichten wir bewusst auf verschachtelte Variablen wie `/Pfad/$PARAM1/$PARAM2/`.
-
-**Der Grund:** Verschachtelte Parameter sind zwar kurz, aber extrem fehleranfällig (ein einzelner fehlender Schrägstrich oder ein Tippfehler legt gleich mehrere Dienste lahm) und beim späteren Nachlesen schwer zu durchschauen. Deshalb gilt im gesamten Projekt eine einfache Regel: **Ein Eintrag = ein vollständiger, direkt lesbarer Wert.** So bleibt jede `.env`-Datei auch nach Jahren auf den ersten Blick verständlich.
-
----
-
-## 8. Wie kommen die Lieder auf die Offline-Kopfhörer?
-
-Offline-Bluetooth-Kopfhörer mit eingebautem **microSD-Kartenslot** machen Musik komplett unabhängig von Smartphone, WLAN und Bildschirm:
-
-1. Kinder-microSD-Karte per USB-Kartenleser an den Pi (oder PC) stecken.
-2. Die gewünschten Ordner oder Playlisten als **MP3-Dateien** auf die Karte kopieren.
-3. Karte sicher auswerfen, direkt in den Slot am Kopfhörer stecken und einschalten – fertig.
-
-**Tipp zu Dateiformaten:** Viele einfache microSD-Kopfhörer spielen zuverlässig **MP3**, haben aber Mühe mit verlustfreien Formaten wie `FLAC` oder `M4A`. Beim Laden über `slskd` für Kinder-Kopfhörer deshalb bevorzugt direkt nach **MP3** greifen.
-
----
-
-## 9. Was tun, wenn ein bestimmtes Album gar nicht auffindbar ist?
-
-Falls ein gewünschtes Album trotz Songtitel-Such-Trick und abendlicher Suche nicht über Peers auftaucht, gibt es zwei stressfreie und abofreie Alternativen:
-
-* **DRM-frei kaufen & herunterladen:** Plattformen wie **Bandcamp**, **Qobuz** oder **7digital** bieten Alben und einzelne Songs komplett ohne Kopierschutz als MP3 an – einmal geladen, gehören sie dauerhaft in euren lokalen Musikordner.
-* **Gratis-Tipp Bibliothek:** Viele Gemeinde- und Stadtbibliotheken verleihen Musik- und Hörspiel-CDs kostenlos oder gegen eine kleine Jahresgebühr. Einmal sauber als MP3 eingelesen, landen sie direkt auf dem Pi.
+Dieses Projekt steht unter der im Repository hinterlegten Open-Source-Lizenz.
