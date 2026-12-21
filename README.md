@@ -69,7 +69,7 @@ Jeder Kinder-Node läuft auf einem **Raspberry Pi (mind. 1 GB RAM, empfohlen Pi 
 
 * **Flache Master-Konfiguration (`.env`):** Jeder Pi wird über eine einzige `.env`-Datei mit vollständig ausgeschriebenen Pfaden (ohne verschachtelte Parameter) sowie klar getrennten Skripten (`setup.sh` und `uninstall.sh`) eingerichtet und bei Bedarf sauber zurückgebaut.
 * **Löschschutz pro Kind (`ALLOW_CHILD_DELETE`):** Über `true` oder `false` lässt sich pro Node festlegen, ob Dateien gelöscht werden dürfen oder die Sammlung vor versehentlichem Entfernen geschützt bleibt.
-* **Langzeit-Backup mit Cloud-Historie (feste Dateinamen ohne Zeitstempel):** Alle MP3-Dateien, Klartext-Playlisten (`.m3u`) und Navidrome-Datenbank-Snapshots (`.db`) liegen sauber getrennt unter `/soulseek/namekindX/` und `/soulseek/namekindX-playlist/` und werden automatisch in die Cloud synchronisiert. Die Dateien tragen bewusst **kein Datum und keine Uhrzeit** im Namen (z. B. `navidrome-backup.db` sowie sprechend benannte Playlisten wie `lieblingssongs.m3u`), sondern werden gezielt unter demselben Namen aktualisiert. Die Generationen-Historie übernimmt die Cloud selbst: Wer nach 10 oder 20 Jahren in den Ordner schaut, sieht sofort die echten Playlist-Namen statt tausender Datumsdateien – und ältere Stände von einem beliebigen Tag bleiben über den Cloud-Versionsverlauf jederzeit wiederherstellbar.
+* **Langzeit-Backup als Jahres-Zeitkapsel + Cloud-Historie:** Alle MP3-Dateien, Klartext-Playlisten (`.m3u`) und der Navidrome-Datenbank-Snapshot (`navidrome-backup.db`) liegen sauber getrennt unter `/soulseek/namekindX/` und `/soulseek/namekindX-playlist/` und werden in die Cloud synchronisiert. Die Playlisten tragen bewusst **nur die Jahreszahl** im Namen (z. B. `My-Fav-List-2026.m3u`, `My-Fav-List-2027.m3u`, `My-Fav-List-2028.m3u`) – innerhalb eines Jahres überschreibt der Export dieselbe Datei (tägliche Änderungen sichert die Cloud-Historie), am Jahreswechsel entsteht automatisch die nächste Zeitkapsel. So sieht das Kind auch nach 10 oder 20 Jahren auf einen Blick und unabhängig von jeder Cloud-Historie, welche Lieder in welchem Jahr seine Favoriten waren.
 
 ![Zentrale Konfiguration über .env sowie setup.sh und uninstall.sh](images/zentrale-konfiguration.jpg)
 
@@ -97,8 +97,8 @@ Weitere Einblicke in Alltag, Technik und Praxistipps rund um **X-Playlist for Ki
 | | |
 | :---: | :---: |
 | ![Ruhe und Gelassenheit dank X-Playlist for Kids](images/ruhe-und-gelassenheit-dank-playlist4kids.jpg)<br>**Ruhe & Gelassenheit:** Familienabend ohne Bildschirm-Diskussionen | ![X-Playlist for Kids reduziert Bildschirmzeit](images/playlist4kids-reduziert-screentime.jpg)<br>**Weniger Bildschirmzeit:** Handy und Tablet bleiben im Körbchen |
-| ![Das Eltern-Smartphone bleibt unberührt](images/eltern-smartphone-bleibt-unberuehrt.jpg)<br>**Eltern-Entlastung:** Das Smartphone muss nicht mehr ausgeliehen werden | ![Handyfreier Einsatz für Gruppen und Unterricht](images/playlist4kids-fuer-den-handyfreien-schulunterricht.jpg)<br>**Handyfrei vernetzt:** Auch für Gruppen und handyfreien Schulunterricht |
-| ![Innenleben und Verkabelung der DIY-Musikbox](images/diy-musikbox2.jpg)<br>**Blick ins Innere:** Saubere Verkabelung der Tasten am Pi | ![Automatische Synchronisation und Sicherung](images/sync-und-cloud-sicherung.jpg)<br>**Sync & Cloud-Historie:** Automatischer Abgleich und Generationen-Backup |
+| ![Das Eltern-Smartphone bleibt unberührt](images/eltern-smartphone-bleibt-in-.jpg)<br>**Eltern-Entlastung:** Das Smartphone muss nicht mehr ausgeliehen werden | ![Handyfreier Einsatz für Gruppen und Unterricht](images/playlist4kids-fuer-den-handyfreien-schulunterricht.jpg)<br>**Handyfrei vernetzt:** Auch für Gruppen und handyfreien Schulunterricht |
+| ![Innenleben und Verkabelung der DIY-Musikbox](images/diy-musikbox2.jpg)<br>**Blick ins Innere:** Saubere Verkabelung der Tasten am Pi | ![Automatische Synchronisation und Sicherung](images/sync-und-cloud-sicherung.jpg)<br>**Sync & Jahres-Zeitkapsel:** Automatischer Abgleich und Langzeit-Archiv |
 | ![Soulseek-Suchfilter-Trick bei blockierten Künstlernamen](images/such-tricks.jpg)<br>**Such-Trick:** Bei `0` Treffern nach dem Songtitel suchen (siehe [FAQ.md](FAQ.md)) | ![Ressourcen-Check: RAM, Netzteil und WLAN-Powersave](images/ressourcen-check.jpg)<br>**Ressourcen-Check:** Mind. 1 GB RAM, 2,5 A Netzteil & `wifi.powersave = 2` |
 
 ---
@@ -106,7 +106,7 @@ Weitere Einblicke in Alltag, Technik und Praxistipps rund um **X-Playlist for Ki
 ## Weiterführende Dokumentation
 
 * **[HARDWARE.md](HARDWARE.md)** – Exakte Pinbelegung, 6-Bit-Tastenleiste, 3-Pin-Piezo, Status-LED und alle 4 SVG-Lötschemen
-* **[FAQ.md](FAQ.md)** – Soulseek-Suchfilter-Trick bei Megastars, WLAN-Powersave-Fix (`wifi.powersave = 2`), RAM-Erfahrungen, Cloud-Historie und Peers einfach erklärt
+* **[FAQ.md](FAQ.md)** – Soulseek-Suchfilter-Trick bei Megastars, WLAN-Powersave-Fix (`wifi.powersave = 2`), RAM-Erfahrungen, Jahres-Zeitkapsel und Peers einfach erklärt
 
 ---
 
