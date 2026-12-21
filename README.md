@@ -16,20 +16,20 @@ Kinder wollen ihre Lieblingslieder und Playlisten hören – doch im Alltag land
 
 * **Kein Smartphone im Kinderzimmer:** Bedienung per 6-Bit-Tastenleiste (mit aktivem 3-Pin-Piezo und Status-LED) sowie über Offline-Kopfhörer mit microSD-Kartenslot.
 * **Kein Abo, keine Cloud-Abhängigkeit beim Hören, kein Algorithmus:** Alle Dateien liegen lokal im eigenen Heimnetz.
-* **Entlastung für Eltern:** Das Eltern-Handy bleibt liegen – die Kinder steuern ihre Playlisten selbstständig.
+* **Entlastung für Eltern & echte Selbstständigkeit:** Das Eltern-Handy bleibt liegen – die Kinder suchen ihre Wunschmusik selbst, pflegen eigene Playlisten und starten sie per Knopfdruck.
 
 ---
 
 ## Systemarchitektur (Multi-Pi-Verbund)
 
-Das System besteht aus einem zentralen **Admin-Pi** und bis zu drei unabhängigen **Kinder-Pis**, die ihre Musikordner lokal über **Syncthing** abgleichen:
+Das System besteht aus einem **Admin-Pi** und bis zu drei unabhängigen **Kinder-Pis**, die ihre Musikordner lokal über **Syncthing** abgleichen. Auf **allen** Knoten laufen die drei Core-Dienste **`slskd`**, **`Navidrome`** und **`Syncthing`** – so können die Kinder ihre Lieblingsmusik und Playlisten komplett eigenständig verwalten, während über `.env` gezielt gesteuert wird, ob nur der Admin löschen darf:
 
 | Knoten | Rolle | Aufgaben |
 | :--- | :--- | :--- |
-| **`pi-admin1`** | Verwaltung & Zentrale | Musiksuche über `slskd` (Soulseek), zentrale Übersicht, Backup-Master |
-| **`pi-kind1`** | Kinder-Node 1 | Eigenes Navidrome, eigene Ordner, 6-Tasten-Steuerung, microSD-Export |
-| **`pi-kind2`** | Kinder-Node 2 | Eigenes Navidrome, eigene Ordner, 6-Tasten-Steuerung, microSD-Export |
-| **`pi-kind3`** | Kinder-Node 3 | Eigenes Navidrome, eigene Ordner, 6-Tasten-Steuerung, microSD-Export |
+| **`pi-admin1`** | Verwaltung & Zentrale | Zentrale Übersicht, Backup-Master, volle Löschrechte für alle Kinder-Ordner, eigenes `slskd` & `Navidrome` |
+| **`pi-kind1`** | Kinder-Node 1 | Eigenes `slskd` (selbst Musik suchen) & `Navidrome` (eigene Playlisten erstellen), 6-Tasten-Steuerung, microSD-Export |
+| **`pi-kind2`** | Kinder-Node 2 | Eigenes `slskd` (selbst Musik suchen) & `Navidrome` (eigene Playlisten erstellen), 6-Tasten-Steuerung, microSD-Export |
+| **`pi-kind3`** | Kinder-Node 3 | Eigenes `slskd` (selbst Musik suchen) & `Navidrome` (eigene Playlisten erstellen), 6-Tasten-Steuerung, microSD-Export |
 
 ![Zentrale Verwaltung durch den Admin-Pi für alle Kinder-Nodes](images/verantwortlich-ist-der-admin.jpg)
 
@@ -37,15 +37,15 @@ Das System besteht aus einem zentralen **Admin-Pi** und bis zu drei unabhängige
 
 ## So funktioniert der Workflow
 
-### 1. Musik finden mit `slskd` (Soulseek)
+### 1. Musik selbst finden mit `slskd` (Soulseek)
 
-Neue Wunschmusik wird zentral über die Weboberfläche von `slskd` im Peer-to-Peer-Netzwerk gesucht und direkt im passenden Kinderordner abgelegt.
+Die Kinder (oder Eltern) suchen neue Wunschmusik direkt über die Weboberfläche von `slskd` im Peer-to-Peer-Netzwerk – die geladenen Titel landen automatisch im eigenen Kinderordner.
 
 ![Musikbeschaffung über den Soulseek-MP3-Pool](images/soulseek-mp3-pool.jpg)
 
-### 2. Playlisten verwalten mit Navidrome
+### 2. Eigene Playlisten erstellen mit Navidrome
 
-**Navidrome** indiziert die lokale Musiksammlung automatisch. Die Playlisten lassen sich sauber pro Kind pflegen und direkt auf die 6 Tasten der Musikbox legen.
+**Navidrome** indiziert die lokale Musiksammlung automatisch. Jedes Kind kann seine eigenen Playlisten zusammenstellen und direkt auf die 6 Tasten der Musikbox legen.
 
 ![Playlisten erstellen mit Navidrome und auf die 6 Tasten legen](images/playlisten-erstellen-mit-navidrome.jpg)
 
@@ -68,7 +68,7 @@ Jeder Kinder-Node läuft auf einem **Raspberry Pi (mind. 1 GB RAM, empfohlen Pi 
 ## Konfiguration, Kindersicherheit & Langzeit-Archiv
 
 * **Flache Master-Konfiguration (`.env`):** Jeder Pi wird über eine einzige `.env`-Datei mit vollständig ausgeschriebenen Pfaden (ohne verschachtelte Parameter) sowie klar getrennten Skripten (`setup.sh` und `uninstall.sh`) eingerichtet und bei Bedarf sauber zurückgebaut.
-* **Löschschutz pro Kind (`ALLOW_CHILD_DELETE`):** Über `true` oder `false` lässt sich pro Node festlegen, ob Dateien gelöscht werden dürfen oder die Sammlung vor versehentlichem Entfernen geschützt bleibt.
+* **Löschschutz pro Kind (`ALLOW_CHILD_DELETE`):** Kinder dürfen Musik suchen und Playlisten erstellen – über `true` oder `false` legt der Admin pro Node fest, ob Dateien auch vom Kind gelöscht werden dürfen oder ob nur der Admin löschen darf.
 * **Langzeit-Backup als Jahres-Zeitkapsel + Cloud-Historie:** Alle MP3-Dateien, Klartext-Playlisten (`.m3u`) und der Navidrome-Datenbank-Snapshot (`navidrome-backup.db`) liegen sauber getrennt unter `/soulseek/namekindX/` und `/soulseek/namekindX-playlist/` und werden in die Cloud synchronisiert. Die Playlisten tragen bewusst **nur die Jahreszahl** im Namen (z. B. `My-Fav-List-2026.m3u`, `My-Fav-List-2027.m3u`, `My-Fav-List-2028.m3u`) – innerhalb eines Jahres überschreibt der Export dieselbe Datei (tägliche Änderungen sichert die Cloud-Historie), am Jahreswechsel entsteht automatisch die nächste Zeitkapsel. So sieht das Kind auch nach 10 oder 20 Jahren auf einen Blick und unabhängig von jeder Cloud-Historie, welche Lieder in welchem Jahr seine Favoriten waren.
 
 ![Zentrale Konfiguration über .env sowie setup.sh und uninstall.sh](images/zentrale-konfiguration.jpg)
@@ -114,7 +114,7 @@ Die Datei `.env.example` dient als **Vorlage** und bleibt unverändert. Für den
    sudo bash setup.sh
    ```
 
-`setup.sh` liest deine `.env` automatisch ein und richtet Docker-Container (`Navidrome`, `Syncthing`, optional `slskd`), den dauerhaften WLAN-Powersave-Fix (`wifi.powersave = 2`), das nächtliche Zeitkapsel-Backup sowie auf Kinder-Nodes den GPIO-Hardware-Dienst ein.
+`setup.sh` liest deine `.env` automatisch ein und richtet die Core-Docker-Container (`slskd`, `Navidrome` und `Syncthing`), den dauerhaften WLAN-Powersave-Fix (`wifi.powersave = 2`), das nächtliche Zeitkapsel-Backup sowie auf Kinder-Nodes den GPIO-Hardware-Dienst ein.
 
 ---
 
