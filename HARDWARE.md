@@ -25,7 +25,7 @@ Diese Anleitung beschreibt alle benötigten Bauteile, die vollständige GPIO-Pin
 
 Im regulären Betrieb sind weder Monitor noch Tastatur angeschlossen. Die Musikpflege erfolgt bequem über den Browser (`slskd` und `Navidrome`), die Wiedergabe komplett bildschirmfrei über die Tastenleiste oder per microSD-Karte direkt im Offline-Kopfhörer.
 
-![Externe Anschlüsse am Raspberry Pi](images/loetschema-4-anschluesse.jpg)
+![Externe Anschlüsse am Raspberry Pi](images/loetschema-4-anschluesse.svg)
 
 ---
 
