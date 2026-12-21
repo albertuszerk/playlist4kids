@@ -90,6 +90,28 @@ playlist4kids/
 
 ---
 
+## Schnellstart (Installation & Rückbau)
+
+### INSTALLATION (Raspberry Pi Node einrichten)
+
+Auf dem jeweiligen Raspberry Pi (`pi-admin1` oder `pi-kind1` bis `pi-kind3`) im Terminal ausführen. In der `.env` stehen ganz oben die Schnell-Checklisten für **Admin** und **Kind**:
+
+```bash
+git clone [https://github.com/albertuszerk/playlist4kids.git](https://github.com/albertuszerk/playlist4kids.git) && cd playlist4kids && cp .env.example .env && nano .env && sudo bash setup.sh
+```
+
+`setup.sh` richtet Docker-Container (`Navidrome`, `Syncthing`, optional `slskd`), den dauerhaften WLAN-Powersave-Fix (`wifi.powersave = 2`), das nächtliche Zeitkapsel-Backup sowie auf Kinder-Nodes den GPIO-Hardware-Dienst automatisch ein.
+
+---
+
+> **ACHTUNG – DEINSTALLATION / RÜCKBAU:** Der folgende Befehl **deinstalliert** alle Dienste, Container, den Backup-Cronjob, den WLAN-Fix und den Programmordner `/opt/playlist4kids` wieder. Deine Musik- und Playlist-Archive (`/soulseek/...`) werden dabei **nicht** gelöscht:
+
+```bash
+cd ~/playlist4kids && sudo bash uninstall.sh
+```
+
+---
+
 ## Bildergalerie
 
 Weitere Einblicke in Alltag, Technik und Praxistipps rund um **X-Playlist for Kids**:
@@ -97,7 +119,7 @@ Weitere Einblicke in Alltag, Technik und Praxistipps rund um **X-Playlist for Ki
 | | |
 | :---: | :---: |
 | ![Ruhe und Gelassenheit dank X-Playlist for Kids](images/ruhe-und-gelassenheit-dank-playlist4kids.jpg)<br>**Ruhe & Gelassenheit:** Familienabend ohne Bildschirm-Diskussionen | ![X-Playlist for Kids reduziert Bildschirmzeit](images/playlist4kids-reduziert-screentime.jpg)<br>**Weniger Bildschirmzeit:** Handy und Tablet bleiben im Körbchen |
-| ![Das Eltern-Smartphone bleibt unberührt](images/eltern-smartphone-bleibt-unberuehrt.jpg)<br>**Eltern-Entlastung:** Das Smartphone muss nicht mehr ausgeliehen werden | ![Handyfreier Einsatz für Gruppen und Unterricht](images/playlist4kids-fuer-den-handyfreien-schulunterricht.jpg)<br>**Handyfrei vernetzt:** Auch für Gruppen und handyfreien Schulunterricht |
+| ![Das Eltern-Smartphone bleibt unberührt](images/eltern-smartphone-bleibt-in-.jpg)<br>**Eltern-Entlastung:** Das Smartphone muss nicht mehr ausgeliehen werden | ![Handyfreier Einsatz für Gruppen und Unterricht](images/playlist4kids-fuer-den-handyfreien-schulunterricht.jpg)<br>**Handyfrei vernetzt:** Auch für Gruppen und handyfreien Schulunterricht |
 | ![Innenleben und Verkabelung der DIY-Musikbox](images/diy-musikbox2.jpg)<br>**Blick ins Innere:** Saubere Verkabelung der Tasten am Pi | ![Automatische Synchronisation und Sicherung](images/sync-und-cloud-sicherung.jpg)<br>**Sync & Jahres-Zeitkapsel:** Automatischer Abgleich und Langzeit-Archiv |
 | ![Soulseek-Suchfilter-Trick bei blockierten Künstlernamen](images/such-tricks.jpg)<br>**Such-Trick:** Bei `0` Treffern nach dem Songtitel suchen (siehe [FAQ.md](FAQ.md)) | ![Ressourcen-Check: RAM, Netzteil und WLAN-Powersave](images/ressourcen-check.jpg)<br>**Ressourcen-Check:** Mind. 1 GB RAM, 2,5 A Netzteil & `wifi.powersave = 2` |
 
