@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 845" width="1120" height="845" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif">
+  <rect width="1120" height="845" fill="#ffffff" />
+
+  <text x="560" y="42" text-anchor="middle" font-size="25" font-weight="700" fill="#111827">Lötschema 1: Raspberry Pi 40-Pin-GPIO-Gesamtbelegung</text>
+  <text x="560" y="68" text-anchor="middle" font-size="14" fill="#4b5563">6-Bit-Button-Leiste (7 Kabel) · Aktives 3-Pin-Piezo-Modul · Status-LED (mit 330 Ω)</text>
+
+  <text x="560" y="102" text-anchor="middle" font-size="12" font-weight="600" fill="#6b7280">▲ SD-Karten-Seite (Pin 1 = eckiges Pad oben links)</text>
+  <text x="560" y="768" text-anchor="middle" font-size="12" font-weight="600" fill="#6b7280">▼ USB- &amp; LAN-Anschlüsse</text>
+
+  
+  <rect x="500" y="114" width="120" height="634" rx="10" fill="#f9fafb" stroke="#374151" stroke-width="2.5" />
+
+  
+  
+  <line x1="408" y1="268" x2="519" y2="268" stroke="#1f2937" stroke-width="3" />
+  <rect x="28" y="256" width="380" height="24" rx="6" fill="#f3f4f6" stroke="#1f2937" stroke-width="1.8" />
+  <text x="40" y="272" font-size="12.5" font-weight="700" fill="#111827">Status-LED (– Kathode)</text>
+  <text x="396" y="272" text-anchor="end" font-size="12" font-weight="600" fill="#374151">Pin 9 (GND)</text>
+
+  
+  <line x1="408" y1="298" x2="519" y2="298" stroke="#15803d" stroke-width="3" />
+  <rect x="28" y="286" width="380" height="24" rx="6" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8" />
+  <text x="40" y="302" font-size="12.5" font-weight="700" fill="#166534">Status-LED (+ über 330 Ω)</text>
+  <text x="396" y="302" text-anchor="end" font-size="12" font-weight="600" fill="#374151">Pin 11 (GPIO 17)</text>
+
+  
+  <line x1="408" y1="328" x2="519" y2="328" stroke="#7c3aed" stroke-width="3" />
+  <rect x="28" y="316" width="380" height="24" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8" />
+  <text x="40" y="332" font-size="12.5" font-weight="700" fill="#5b21b6">K6 · Taste 6 (VOL+)</text>
+  <text x="396" y="332" text-anchor="end" font-size="12" font-weight="600" fill="#374151">Pin 13 (GPIO 27)</text>
+
+  
+  <line x1="408" y1="358" x2="519" y2="358" stroke="#2563eb" stroke-width="3" />
+  <rect x="28" y="346" width="380" height="24" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8" />
+  <text x="40" y="362" font-size="12.5" font-weight="700" fill="#1e40af">K5 · Taste 5 (VOL-)</text>
+  <text x="396" y="362" text-anchor="end" font-size="12" font-weight="600" fill="#374151">Pin 15 (GPIO 22)</text>
+
+  
+  <line x1="408" y1="388" x2="519" y2="388" stroke="#dc2626" stroke-width="3" />
+  <rect x="28" y="376" width="380" height="24" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8" />
+  <text x="40" y="392" font-size="12.5" font-weight="700" fill="#991b1b">Piezo-Modul VCC (+)</text>
+  <text x="396" y="392" text-anchor="end" font-size="12" font-weight="600" fill="#374151">Pin 17 (3,3 V)</text>
+
+  
+  <line x1="408" y1="568" x2="519" y2="568" stroke="#0284c7" stroke-width="3" />
+  <rect x="28" y="556" width="380" height="24" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8" />
+  <text x="40" y="572" font-size="12.5" font-weight="700" fill="#075985">Piezo-Modul I/O (Signal)</text>
+  <text x="396" y="572" text-anchor="end" font-size="12" font-weight="600" fill="#374151">Pin 29 (GPIO 5)</text>
+
+  
+  
+  <line x1="601" y1="358" x2="712" y2="358" stroke="#16a34a" stroke-width="3" />
+  <rect x="712" y="346" width="380" height="24" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8" />
+  <text x="724" y="362" font-size="12" font-weight="600" fill="#374151">Pin 16 (GPIO 23)</text>
+  <text x="1080" y="362" text-anchor="end" font-size="12.5" font-weight="700" fill="#166534">K4 · Taste 4 (NEXT)</text>
+
+  
+  <line x1="601" y1="388" x2="712" y2="388" stroke="#e11d48" stroke-width="3" />
+  <rect x="712" y="376" width="380" height="24" rx="6" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8" />
+  <text x="724" y="392" font-size="12" font-weight="600" fill="#374151">Pin 18 (GPIO 24)</text>
+  <text x="1080" y="392" text-anchor="end" font-size="12.5" font-weight="700" fill="#9f1239">K1 · Taste 1 (MODE)</text>
+
+  
+  <line x1="601" y1="418" x2="712" y2="418" stroke="#1f2937" stroke-width="3" />
+  <rect x="712" y="406" width="380" height="24" rx="6" fill="#f3f4f6" stroke="#1f2937" stroke-width="1.8" />
+  <text x="724" y="422" font-size="12" font-weight="600" fill="#374151">Pin 20 (GND)</text>
+  <text x="1080" y="422" text-anchor="end" font-size="12.5" font-weight="700" fill="#111827">6-Bit-Leiste GND (Masse)</text>
+
+  
+  <line x1="601" y1="448" x2="712" y2="448" stroke="#ea580c" stroke-width="3" />
+  <rect x="712" y="436" width="380" height="24" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8" />
+  <text x="724" y="452" font-size="12" font-weight="600" fill="#374151">Pin 22 (GPIO 25)</text>
+  <text x="1080" y="452" text-anchor="end" font-size="12.5" font-weight="700" fill="#9a3412">K2 · Taste 2 (PLAY)</text>
+
+  
+  <line x1="601" y1="568" x2="712" y2="568" stroke="#1f2937" stroke-width="3" />
+  <rect x="712" y="556" width="380" height="24" rx="6" fill="#f3f4f6" stroke="#1f2937" stroke-width="1.8" />
+  <text x="724" y="572" font-size="12" font-weight="600" fill="#374151">Pin 30 (GND)</text>
+  <text x="1080" y="572" text-anchor="end" font-size="12.5" font-weight="700" fill="#111827">Piezo-Modul GND (–)</text>
+
+  
+  <line x1="601" y1="688" x2="712" y2="688" stroke="#ca8a04" stroke-width="3" />
+  <rect x="712" y="676" width="380" height="24" rx="6" fill="#fefce8" stroke="#ca8a04" stroke-width="1.8" />
+  <text x="724" y="692" font-size="12" font-weight="600" fill="#374151">Pin 38 (GPIO 20)</text>
+  <text x="1080" y="692" text-anchor="end" font-size="12.5" font-weight="700" fill="#854d0e">K3 · Taste 3 (PREV)</text>
+
+  
+  <g font-size="11" fill="#9ca3af">
+    
+    <text x="490" y="152" text-anchor="end">3,3 V</text>
+    <text x="490" y="182" text-anchor="end">GPIO 2</text>
+    <text x="490" y="212" text-anchor="end">GPIO 3</text>
+    <text x="490" y="242" text-anchor="end">GPIO 4</text>
+    <text x="490" y="422" text-anchor="end">GPIO 10</text>
+    <text x="490" y="452" text-anchor="end">GPIO 9</text>
+    <text x="490" y="482" text-anchor="end">GPIO 11</text>
+    <text x="490" y="512" text-anchor="end">GND</text>
+    <text x="490" y="542" text-anchor="end">ID_SD</text>
+    <text x="490" y="602" text-anchor="end">GPIO 6</text>
+    <text x="490" y="632" text-anchor="end">GPIO 13</text>
+    <text x="490" y="662" text-anchor="end">GPIO 19</text>
+    <text x="490" y="692" text-anchor="end">GPIO 26</text>
+    <text x="490" y="722" text-anchor="end">GND</text>
+    
+    <text x="630" y="152">5 V</text>
+    <text x="630" y="182">5 V</text>
+    <text x="630" y="212">GND</text>
+    <text x="630" y="242">GPIO 14</text>
+    <text x="630" y="272">GPIO 15</text>
+    <text x="630" y="302">GPIO 18</text>
+    <text x="630" y="332">GND</text>
+    <text x="630" y="482">GPIO 8</text>
+    <text x="630" y="512">GPIO 7</text>
+    <text x="630" y="542">ID_SC</text>
+    <text x="630" y="602">GPIO 12</text>
+    <text x="630" y="632">GND</text>
+    <text x="630" y="662">GPIO 16</text>
+    <text x="630" y="722">GPIO 21</text>
+  </g>
+
+  
+  <g text-anchor="middle" font-size="11" font-weight="700">
+    
+    <rect x="520" y="136" width="24" height="24" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1.8" />
+    <text x="532" y="152" fill="#92400e">1</text>
+    <circle cx="588" cy="148" r="12" fill="#fee2e2" stroke="#f87171" stroke-width="1.5" />
+    <text x="588" y="152" fill="#991b1b">2</text>
+    
+    <circle cx="532" cy="178" r="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5" />
+    <text x="532" y="182" fill="#6b7280">3</text>
+    <circle cx="588" cy="178" r="12" fill="#fee2e2" stroke="#f87171" stroke-width="1.5" />
+    <text x="588" y="182" fill="#991b1b">4</text>
+    
+    <circle cx="532" cy="208" r="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5" />
+    <text x="532" y="212" fill="#6b7280">5</text>
+    <circle cx="588" cy="208" r="12" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" />
+    <text x="588" y="212" fill="#4b5563">6</text>
+    
+    <circle cx="532" cy="238" r="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5" />
+    <text x="532" y="242" fill="#6b7280">7</text>
+    <circle cx="588" cy="238" r="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5" />
+    <text x="588" y="242" fill="#6b7280">8</text>
+    
+    <circle cx="532" cy="268" r="12.5" fill="#1f2937" stroke="#111827" stroke-width="2" />
+    <text x="532" y="272" fill="#ffffff">9</text>
+    <circle cx="588" cy="268" r="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5" />
+    <text x="588" y="272" fill="#6b7280">10</text>
+    
+    <circle cx="532" cy="298" r="12.5" fill="#15803d" stroke="#14532d" stroke-width="2" />
+    <text x="532" y="302" fill="#ffffff">11</text>
+    <circle cx="588" cy="298" r="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5" />
+    <text x="588" y="302" fill="#6b7280">12</text>
+    
+    <circle cx="532" cy="328" r="12.5" fill="#7c3aed" stroke="#5b21b6" stroke-width="2" />
+    <text x="532" y="332" fill="#ffffff">13</text>
+    <circle cx="588" cy="328" r="12" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" />
+    <text x="588" y="332" fill="#4b5563">14</text>
+    
+    <circle cx="532" cy="358" r="12.5" fill="#2563eb" stroke="#1e40af" stroke-width="2" />
+    <text x="532" y="362" fill="#ffffff">15</text>
+    <circle cx="588" cy="358" r="12.5" fill="#16a34a" stroke="#166534" stroke-width="2" />
+    <text x="588" y="362" fill="#ffffff">16</text>
+    
+    <circle cx="532" cy="388" r="12.5" fill="#dc2626" stroke="#991b1b" stroke-width="2" />
+    <text x="532" y="392" fill="#ffffff">17</text>
+    <circle cx="588" cy="388" r="12.5" fill="#e11d48" stroke="#9f1239" stroke-width="2" />
+    <text x="588" y="392" fill="#ffffff">18</text>
+    
+    <circle cx="532" cy="418" r="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5" />
+    <text x="532" y="422" fill="#6b7280">19</text>
+    <circle cx="588" cy="418" r="12.5" fill="#1f2937" stroke="#111827" stroke-width="2" />
+    <text x="588" y="422" fill="#ffffff">20</text>
+    
+    <circle cx="532" cy="448" r="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5" />
+    <text x="532" y="452" fill="#6b7280">21</text>
+    <circle cx="588" cy="448" r="12.5" fill="#ea580c" stroke="#9a3412" stroke-width="2" />
+    <text x="588" y="452" fill="#ffffff">22</text>
+    
+    <circle cx="532" cy="478" r="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5" />
+    <text x="532" y="482" fill="#6b7280">23</text>
+    <circle cx="588" cy="478" r="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5" />
+    <text x="588" y="482" fill="#6b7280">24</text>
+    
+    <circle cx="532" cy="508" r="12" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" />
+    <text x="532" y="512" fill="#4b5563">25</text>
+    <circle cx="588" cy="508" r="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5" />
+    <text x="588" y="512" fill="#6b7280">26</text>
+    
+    <circle cx="532" cy="538" r="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5" />
+    <text x="532" y="542" fill="#6b7280">27</text>
+    <circle cx="588" cy="538" r="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5" />
+    <text x="588" y="542" fill="#6b7280">28</text>
+    
+    <circle cx="532" cy="568" r="12.5" fill="#0284c7" stroke="#075985" stroke-width="2" />
+    <text x="532" y="572" fill="#ffffff">29</text>
+    <circle cx="588" cy="568" r="12.5" fill="#1f2937" stroke="#111827" stroke-width="2" />
+    <text x="588" y="572" fill="#ffffff">30</text>
+    
+    <circle cx="532" cy="598" r="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5" />
+    <text x="532" y="602" fill="#6b7280">31</text>
+    <circle cx="588" cy="598" r="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5" />
+    <text x="588" y="602" fill="#6b7280">32</text>
+    
+    <circle cx="532" cy="628" r="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5" />
+    <text x="532" y="632" fill="#6b7280">33</text>
+    <circle cx="588" cy="628" r="12" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" />
+    <text x="588" y="632" fill="#4b5563">34</text>
+    
+    <circle cx="532" cy="658" r="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5" />
+    <text x="532" y="662" fill="#6b7280">35</text>
+    <circle cx="588" cy="658" r="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5" />
+    <text x="588" y="662" fill="#6b7280">36</text>
+    
+    <circle cx="532" cy="688" r="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5" />
+    <text x="532" y="692" fill="#6b7280">37</text>
+    <circle cx="588" cy="688" r="12.5" fill="#ca8a04" stroke="#854d0e" stroke-width="2" />
+    <text x="588" y="692" fill="#ffffff">38</text>
+    
+    <circle cx="532" cy="718" r="12" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5" />
+    <text x="532" y="722" fill="#4b5563">39</text>
+    <circle cx="588" cy="718" r="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5" />
+    <text x="588" y="722" fill="#6b7280">40</text>
+  </g>
+
+  <rect x="28" y="786" width="1064" height="42" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="560" y="812" text-anchor="middle" font-size="12.5" fill="#334155">Hinweis: Alle 6 Tasten nutzen interne Pull-Up-Widerstände im Pi (keine externen Widerstände). Piezo-Modul an 3,3 V betreiben; Status-LED zwingend mit 330 Ω in Reihe.</text>
+</svg>
