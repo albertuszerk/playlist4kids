@@ -83,6 +83,7 @@ playlist4kids/
 ├── HARDWARE.md        # Stückliste, GPIO-Belegung & SVG-Lötschemen
 ├── FAQ.md             # Praxistipps (Soulseek-Filter, WLAN-Fix, Peers)
 ├── .env.example       # Vorlage für die flache Master-Konfiguration
+├── .gitignore         # Schützt lokale .env-Passwörter vor versehentlichem Upload
 ├── setup.sh           # Automatische Einrichtung eines Pi-Nodes
 ├── uninstall.sh       # Saubere Deinstallation / Rückbau
 └── images/            # Projektgrafiken & technische SVG-Schemen
@@ -94,13 +95,26 @@ playlist4kids/
 
 ### INSTALLATION (Raspberry Pi Node einrichten)
 
-Auf dem jeweiligen Raspberry Pi (`pi-admin1` oder `pi-kind1` bis `pi-kind3`) im Terminal ausführen. In der `.env` stehen ganz oben die Schnell-Checklisten für **Admin** und **Kind**:
+Die Datei `.env.example` dient als **Vorlage** und bleibt unverändert. Für den Betrieb kopierst du sie auf dem jeweiligen Raspberry Pi direkt im Projektordner nach **`.env`** und passt dort die Werte gemäss der Checkliste ganz oben in der Datei an (für `pi-admin1` oder `pi-kind1` bis `pi-kind3`):
 
-```bash
-git clone [https://github.com/albertuszerk/playlist4kids.git](https://github.com/albertuszerk/playlist4kids.git) && cd playlist4kids && cp .env.example .env && nano .env && sudo bash setup.sh
-```
+1. **Repository herunterladen & in den Ordner wechseln:**
+   ```bash
+   git clone [https://github.com/albertuszerk/playlist4kids.git](https://github.com/albertuszerk/playlist4kids.git) && cd playlist4kids
+   ```
+2. **Vorlage `.env.example` nach `.env` kopieren (bleibt direkt im Ordner `playlist4kids` liegen):**
+   ```bash
+   cp .env.example .env
+   ```
+3. **`.env` öffnen und Werte für Admin oder Kind eintragen (speichern mit `Strg+O`, schliessen mit `Strg+X`):**
+   ```bash
+   nano .env
+   ```
+4. **Installation starten:**
+   ```bash
+   sudo bash setup.sh
+   ```
 
-`setup.sh` richtet Docker-Container (`Navidrome`, `Syncthing`, optional `slskd`), den dauerhaften WLAN-Powersave-Fix (`wifi.powersave = 2`), das nächtliche Zeitkapsel-Backup sowie auf Kinder-Nodes den GPIO-Hardware-Dienst automatisch ein.
+`setup.sh` liest deine `.env` automatisch ein und richtet Docker-Container (`Navidrome`, `Syncthing`, optional `slskd`), den dauerhaften WLAN-Powersave-Fix (`wifi.powersave = 2`), das nächtliche Zeitkapsel-Backup sowie auf Kinder-Nodes den GPIO-Hardware-Dienst ein.
 
 ---
 
