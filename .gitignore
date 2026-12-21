@@ -1,0 +1,27 @@
+# ==============================================================================
+# X-Playlist for Kids – .gitignore
+# ==============================================================================
+
+# Echte Konfiguration mit Passwoertern & lokalen Pfaden NIEMALS hochladen!
+.env
+
+# Logs, Backups & temporaere Dateien
+*.log
+*.tmp
+*.bak
+*.swp
+
+# Lokale Datenbanken, Musik & Playlisten (falls im Repo getestet wird)
+*.db
+*.m3u
+*.mp3
+*.flac
+
+# Python-Cache
+__pycache__/
+*.py[cod]
+
+# Betriebssystem-Dateien
+.DS_Store
+Thumbs.db
+desktop.ini
