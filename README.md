@@ -146,6 +146,13 @@ Weitere Einblicke in Alltag, Technik und Praxistipps rund um **X-Playlist for Ki
 
 ---
 
-## Lizenz
+## Lizenz & Tags
 
-Dieses Projekt steht unter der im Repository hinterlegten Open-Source-Lizenz.
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+
+### Mitwirkende
+
+* **Vision & Pädagogische Gesamtleitung:** Albertus Zerk
+* **Technik-Partner:** Gemini AI
+
+**Hashtags:** #playlist4kids #xplaylist4kids #albertuszerk #raspberrypi #navidrome #slskd #soulseek #syncthing #docker #linux #opensource #selfhosted #screenfree #bildschirmfrei #kindermusikbox #musicbox #microsd #offlineaudio #gpio #diy #maker #medienkompetenz #digitalsouveraenitaet #digitalautonomie #dataownership #privacybydesign #pedagogy #familienprojekt #handyfrei #zeitkapsel #m3u
