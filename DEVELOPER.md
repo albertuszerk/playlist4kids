@@ -9,8 +9,15 @@ Diese Datei dokumentiert die internen Mechanismen, Steuerungslogiken und Archite
 ## 1. Architektur- & Parameter-Prinzipien
 
 * **Strikt flache `.env`-Parameter:** In der `.env` dürfen keine verschachtelten Variablen (wie `${A}/${B}`) verwendet werden. Jeder Pfad und Wert steht vollständig im Klartext ab `/`. `setup.sh` bricht beim Start automatisch ab, falls ein `$` in einer Wertzuweisung oder ein relativer Pfad erkannt wird.
-* **Ein einziger Musikordner (`MUSIC_DIR`):** `slskd` (Download & Upload-Share), `Navidrome` (Read-Only-Bibliothek), `Syncthing` (Multi-Pi-Abgleich) und `mp3-converter.sh` greifen alle auf exakt denselben absoluten Pfad zu.
-* **Admin-Pi als Master-Archiv:** Der Admin-Pi (`pi-admin1`) verfügt über die **4- bis 5-fache microSD-Kapazität** gegenüber den Kinder-Pis und hält physisch die MP3-Sammlungen aller Kinder in getrennten Ordnern.
+* **Ein einziger Musikordner (`MUSIC_DIR`):** `slskd`, `Navidrome` (Read-Only-Bibliothek), `Syncthing` (Multi-Pi-Abgleich) und `mp3-converter.sh` greifen alle auf exakt denselben absoluten Pfad zu.
+* **Admin-Pi 4-Ordner-Struktur (Master-Archiv):** Der Admin-Pi (`pi-admin1`) verfügt über die **4- bis 5-fache microSD-Kapazität** gegenüber den Kinder-Pis. Dort zeigt `MUSIC_DIR` auf das Hauptverzeichnis (z. B. `/home/sysadmin/soulseek`), während `PLAYLIST_DIR` sauber daneben liegt (`/home/sysadmin/soulseek-playlist`):
+  ```text
+  /home/sysadmin/soulseek/          <-- MUSIC_DIR (Share & Navidrome-Basis)
+  ├── admin/                        <-- automatisch von setup.sh angelegt (slskd-Downloads)
+  ├── kind1/                        <-- Syncthing-Sync von pi-kind1 (/data/musik/kind1)
+  ├── kind2/                        <-- Syncthing-Sync von pi-kind2 (/data/musik/kind2)
+  └── kind3/                        <-- Syncthing-Sync von pi-kind3 (/data/musik/kind3)
+  ```
 * **Sichere Trennung bei Deinstallation:** `uninstall.sh` entfernt ausschliesslich Dienste, Container, Timer, Cronjobs, den WLAN-Fix und `/opt/playlist4kids` – `MUSIC_DIR` und `PLAYLIST_DIR` werden niemals gelöscht.
 
 ---
@@ -81,7 +88,10 @@ Der Cronjob `/etc/cron.d/playlist4kids-backup` (Standard: täglich `03:15 Uhr`) 
 
 `setup.sh` generiert `/opt/playlist4kids/slskd-app/slskd.yml` direkt aus den Werten der `.env`:
 
-* **Share-Mapping:** `MUSIC_DIR` wird im Container als `/downloads` gemountet und gleichzeitig unter dem neutralen Alias `[Musik]/downloads` für das Soulseek-Netzwerk freigegeben.
+* **Rollenabhängiges Download-Ziel:**
+  * `NODE_ROLE=kind` → `downloads: /downloads` (direkt in `MUSIC_DIR`).
+  * `NODE_ROLE=admin` → `downloads: /downloads/admin` (direkt in `${MUSIC_DIR}/admin`, sauber getrennt neben `kind1`–`kind3`).
+* **Upload-Share (`[Musik]/downloads`):** Zeigt auf beiden Rollen auf das gemountete Hauptverzeichnis `/downloads` (`MUSIC_DIR`). Auf dem Admin-Pi werden damit automatisch alle vier Ordner (`admin`, `kind1`, `kind2`, `kind3`) indexiert – selbst bei Ausfall aller Kinder-Pis bleiben sämtliche MP3s im Soulseek-Netzwerk verfügbar.
 * **Regex-Filter:** Schliesst `\.tmp$`, `\.part$`, `\.stfolder`, `\.stignore`, `\.syncthing\.`, `\.m3u$`, `\.db$` und `\.converting-` zuverlässig vom Upload-Index aus.
 * **Ressourcen-Schutz:** Begrenzt Upload-Slots (`3`), Upload-Bandbreite (`200 KiB/s`), tägliches Upload-Volumen (`2.000 MB`) und Download-Slots (`5`).
 * **P2P-Port:** Bindet exakt `SLSKD_LISTEN_PORT` (TCP & UDP 1:1 durchgereicht), damit mehrere Pis im selben Haushalt über merksichere, eindeutige Ports (`Kind 1–3: 50301–50303`; `Admin: 50309` bzw. im eigenen Haushalt `50301`) sauber erreichbar bleiben.
