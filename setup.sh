@@ -3,12 +3,14 @@
 # X-Playlist for Kids – INSTALLATION & EINRICHTUNG (setup.sh)
 # ==============================================================================
 # Richtet einen Raspberry Pi Node anhand der flachen .env-Datei ein:
-#   - Prueft .env auf flache Parameter (keine verschachtelten Variablen)
+#   - Prueft .env auf Vollstaendigkeit und flache Parameter
+#   - Installiert Docker, Docker Compose, Python, Cron & optional ffmpeg / gpiozero
 #   - Deaktiviert optional den WLAN-Energiesparmodus (wifi.powersave = 2)
-#   - Installiert bei Bedarf Docker, Docker Compose und Python-Bibliotheken
-#   - Erzeugt docker-compose.yml (Navidrome, Syncthing, optional slskd)
+#   - Erzeugt die optimierte slskd.yml (Limits, Upload-Share & Regex-Filter)
+#   - Erzeugt docker-compose.yml (Navidrome, Syncthing, slskd) und startet sie
 #   - Richtet das naechtliche Zeitkapsel-Backup (navidrome-backup.db + *-JJJJ.m3u) ein
-#   - Richtet optional den GPIO-Dienst fuer 6-Bit-Leiste, 3-Pin-Piezo & Status-LED ein
+#   - Richtet den automatischen MP3-Konverter (Systemd-Timer alle 5 Min.) ein
+#   - Richtet den GPIO-Dienst fuer 6-Bit-Leiste, 3-Pin-Piezo & Status-LED ein
 # ==============================================================================
 
 set -euo pipefail
@@ -35,7 +37,7 @@ fi
 
 if grep -E '^[[:space:]]*[^#[:space:]][^=]*=.*\$' "${ENV_FILE}" >/dev/null 2>&1; then
   echo "[FEHLER] In ${ENV_FILE} wurden verschachtelte Variablen (\$...) gefunden!"
-  echo "         Projektregel: Alle Pfade und Werte muessen vollstaendig ausgeschrieben sein."
+  echo "         Bitte alle Pfade und Werte vollstaendig im Klartext ausschreiben."
   exit 1
 fi
 
@@ -46,14 +48,18 @@ set +a
 
 # Pflichtfelder pruefen
 REQUIRED_VARS=(
-  NODE_NAME NODE_ROLE TZ PUID PGID ALLOW_CHILD_DELETE
-  ENABLE_SLSKD ENABLE_NAVIDROME ENABLE_SYNCTHING ENABLE_HARDWARE_CTRL ENABLE_WIFI_POWERSAVE_FIX
-  INSTALL_DIR DOCKER_COMPOSE_FILE BACKUP_SCRIPT_FILE HARDWARE_SCRIPT_FILE
+  NODE_NAME NODE_ROLE ALLOW_CHILD_DELETE
+  ENABLE_SLSKD ENABLE_NAVIDROME ENABLE_SYNCTHING ENABLE_MP3_CONVERTER
+  ENABLE_HARDWARE_CTRL ENABLE_WIFI_POWERSAVE_FIX
+  SLSKD_WEB_USER SLSKD_WEB_PASS SLSKD_SLSK_USER SLSKD_SLSK_PASS SLSKD_LISTEN_PORT
   MUSIC_DIR PLAYLIST_DIR BACKUP_DB_FILE
+  SLSKD_UPLOAD_SLOTS SLSKD_UPLOAD_SPEED_LIMIT_KIB SLSKD_DAILY_UPLOAD_LIMIT_MB SLSKD_DOWNLOAD_SLOTS
+  TZ PUID PGID BACKUP_CRON_SCHEDULE
+  INSTALL_DIR DOCKER_COMPOSE_FILE SLSKD_CONFIG_FILE BACKUP_SCRIPT_FILE
+  MP3_CONVERTER_SCRIPT_FILE HARDWARE_SCRIPT_FILE
   NAVIDROME_DATA_DIR NAVIDROME_DB_FILE
-  SLSKD_APP_DIR SLSKD_DOWNLOADS_DIR SLSKD_INCOMPLETE_DIR SYNCTHING_CONFIG_DIR
-  NAVIDROME_PORT SLSKD_WEB_PORT SLSKD_LISTEN_PORT SYNCTHING_WEB_PORT
-  BACKUP_CRON_SCHEDULE
+  SLSKD_APP_DIR SLSKD_INCOMPLETE_DIR SYNCTHING_CONFIG_DIR
+  NAVIDROME_PORT SLSKD_WEB_PORT SYNCTHING_WEB_PORT
   GPIO_BTN_1_MODE GPIO_BTN_2_PLAY GPIO_BTN_3_PREV GPIO_BTN_4_NEXT GPIO_BTN_5_VOLDOWN GPIO_BTN_6_VOLUP
   GPIO_PIEZO_IO PIEZO_ACTIVE_LOW GPIO_STATUS_LED
 )
@@ -65,12 +71,24 @@ for var_name in "${REQUIRED_VARS[@]}"; do
   fi
 done
 
+# Sicherstellen, dass Musik- und Playlist-Pfade absolut sind (beginnen mit "/")
+for path_var in MUSIC_DIR PLAYLIST_DIR BACKUP_DB_FILE INSTALL_DIR; do
+  if [[ "${!path_var}" != /* ]]; then
+    echo "[FEHLER] ${path_var} muss ein vollstaendiger absoluter Pfad ab '/' sein: ${!path_var}"
+    exit 1
+  fi
+done
+
 echo "[OK] Konfiguration geladen fuer Knoten '${NODE_NAME}' (Rolle: ${NODE_ROLE})."
 
 # 3. Systempakete und Docker sicherstellen
-echo "[1/7] Pruefe benoetigte Systempakete..."
+echo "[1/8] Pruefe benoetigte Systempakete..."
 apt-get update -qq
 apt-get install -y -qq ca-certificates curl python3 cron
+
+if [[ "${ENABLE_MP3_CONVERTER}" == "true" ]]; then
+  apt-get install -y -qq ffmpeg
+fi
 
 if [[ "${ENABLE_HARDWARE_CTRL}" == "true" ]]; then
   apt-get install -y -qq python3-gpiozero python3-lgpio || apt-get install -y -qq python3-gpiozero
@@ -89,7 +107,7 @@ fi
 
 # 4. WLAN-Powersave dauerhaft abschalten (wifi.powersave = 2)
 if [[ "${ENABLE_WIFI_POWERSAVE_FIX}" == "true" ]]; then
-  echo "[2/7] Deaktiviere WLAN-Energiesparmodus (wifi.powersave = 2)..."
+  echo "[2/8] Deaktiviere WLAN-Energiesparmodus (wifi.powersave = 2)..."
   mkdir -p /etc/NetworkManager/conf.d
   cat <<'EOF' > /etc/NetworkManager/conf.d/99-wifi-powersave-off.conf
 [connection]
@@ -99,22 +117,64 @@ EOF
     systemctl restart NetworkManager
   fi
 else
-  echo "[2/7] WLAN-Powersave-Fix uebersprungen (ENABLE_WIFI_POWERSAVE_FIX=false)."
+  echo "[2/8] WLAN-Powersave-Fix uebersprungen (ENABLE_WIFI_POWERSAVE_FIX=false)."
 fi
 
 # 5. Verzeichnisse anlegen & Rechte setzen
-echo "[3/7] Lege Ordnerstruktur an..."
+echo "[3/8] Lege Ordnerstruktur an..."
 mkdir -p "${INSTALL_DIR}" "${MUSIC_DIR}" "${PLAYLIST_DIR}" "${NAVIDROME_DATA_DIR}" "${SYNCTHING_CONFIG_DIR}"
 
 if [[ "${ENABLE_SLSKD}" == "true" ]]; then
-  mkdir -p "${SLSKD_APP_DIR}" "${SLSKD_DOWNLOADS_DIR}" "${SLSKD_INCOMPLETE_DIR}"
-  chown -R "${PUID}:${PGID}" "${SLSKD_APP_DIR}" "${SLSKD_DOWNLOADS_DIR}" "${SLSKD_INCOMPLETE_DIR}"
+  mkdir -p "${SLSKD_APP_DIR}" "${SLSKD_INCOMPLETE_DIR}"
+  chown -R "${PUID}:${PGID}" "${SLSKD_APP_DIR}" "${SLSKD_INCOMPLETE_DIR}"
 fi
 
 chown -R "${PUID}:${PGID}" "${INSTALL_DIR}" "${MUSIC_DIR}" "${PLAYLIST_DIR}" "${NAVIDROME_DATA_DIR}" "${SYNCTHING_CONFIG_DIR}"
 
-# 6. docker-compose.yml erzeugen
-echo "[4/7] Erzeuge ${DOCKER_COMPOSE_FILE}..."
+# 6. slskd.yml-MOD erzeugen (Traffic-/Slot-Limits, Upload-Share & Regex-Filter)
+if [[ "${ENABLE_SLSKD}" == "true" ]]; then
+  echo "[4/8] Erzeuge optimierte slskd.yml (${SLSKD_CONFIG_FILE})..."
+  mkdir -p "$(dirname "${SLSKD_CONFIG_FILE}")"
+  cat <<EOF > "${SLSKD_CONFIG_FILE}"
+# X-Playlist for Kids – Optimierte slskd-Konfiguration (automatisch erzeugt)
+directories:
+  incomplete: /incomplete
+  downloads: /downloads
+
+shares:
+  directories:
+    - '[Musik]/downloads'
+  filters:
+    - '\\.tmp\$'
+    - '\\.part\$'
+    - '\\.stfolder'
+    - '\\.stignore'
+    - '\\.syncthing\\.'
+    - '\\.m3u\$'
+    - '\\.db\$'
+    - '\\.converting-'
+
+global:
+  upload:
+    slots: ${SLSKD_UPLOAD_SLOTS}
+    speed_limit: ${SLSKD_UPLOAD_SPEED_LIMIT_KIB}
+  download:
+    slots: ${SLSKD_DOWNLOAD_SLOTS}
+
+limits:
+  daily:
+    megabytes: ${SLSKD_DAILY_UPLOAD_LIMIT_MB}
+
+soulseek:
+  listen_port: ${SLSKD_LISTEN_PORT}
+EOF
+  chown "${PUID}:${PGID}" "${SLSKD_CONFIG_FILE}"
+else
+  echo "[4/8] slskd.yml uebersprungen (ENABLE_SLSKD=false)."
+fi
+
+# 7. docker-compose.yml erzeugen & starten
+echo "[5/8] Erzeuge ${DOCKER_COMPOSE_FILE} und starte Container..."
 {
   echo "services:"
 
@@ -173,7 +233,8 @@ EOF
     restart: unless-stopped
     ports:
       - "${SLSKD_WEB_PORT}:5030"
-      - "${SLSKD_LISTEN_PORT}:50300"
+      - "${SLSKD_LISTEN_PORT}:${SLSKD_LISTEN_PORT}/tcp"
+      - "${SLSKD_LISTEN_PORT}:${SLSKD_LISTEN_PORT}/udp"
     environment:
       TZ: "${TZ}"
       SLSKD_REMOTE_CONFIGURATION: "true"
@@ -183,27 +244,23 @@ EOF
       SLSKD_SLSK_PASSWORD: "${SLSKD_SLSK_PASS}"
     volumes:
       - "${SLSKD_APP_DIR}:/app"
-      - "${SLSKD_DOWNLOADS_DIR}:/downloads"
+      - "${MUSIC_DIR}:/downloads"
       - "${SLSKD_INCOMPLETE_DIR}:/incomplete"
-      - "${MUSIC_DIR}:/music:ro"
 
 EOF
   fi
 } > "${DOCKER_COMPOSE_FILE}"
 
-echo "[5/7] Starte Docker-Container..."
 docker compose -f "${DOCKER_COMPOSE_FILE}" up -d
 
-# 7. Naechtliches Zeitkapsel-Backup-Skript + Cronjob anlegen
-echo "[6/7] Richte Jahres-Zeitkapsel-Backup ein (${BACKUP_SCRIPT_FILE})..."
+# 8. Naechtliches Zeitkapsel-Backup-Skript + Cronjob anlegen
+echo "[6/8] Richte Jahres-Zeitkapsel-Backup ein (${BACKUP_SCRIPT_FILE})..."
 cat <<'PYEOF' > "${BACKUP_SCRIPT_FILE}"
 #!/usr/bin/env python3
 """
 X-Playlist for Kids – Naechtliches Backup & Jahres-Zeitkapsel-Export
 1. Sichert die Navidrome-SQLite-Datenbank konsistent als feste Datei (navidrome-backup.db).
 2. Exportiert jede Navidrome-Playlist als lesbare Klartext-Datei (<Name>-<JJJJ>.m3u).
-   Innerhalb eines Jahres wird dieselbe Datei aktualisiert (Cloud-Historie sichert taegliche Staende).
-   Am Jahreswechsel entsteht automatisch eine neue Jahresdatei; Vorjahre bleiben unveraendert erhalten.
 """
 
 import datetime
@@ -327,25 +384,103 @@ ${BACKUP_CRON_SCHEDULE} root /usr/bin/python3 ${BACKUP_SCRIPT_FILE} >> /var/log/
 EOF
 chmod 644 /etc/cron.d/playlist4kids-backup
 
-# 8. Optional: GPIO-Hardware-Steuerung (6-Bit-Leiste, 3-Pin-Piezo, Status-LED)
+# 9. Automatischer MP3-Konverter (alle 5 Minuten via Systemd-Timer)
+if [[ "${ENABLE_MP3_CONVERTER}" == "true" ]]; then
+  echo "[7/8] Richte automatischen MP3-Konverter ein (${MP3_CONVERTER_SCRIPT_FILE})..."
+  cat <<'SHEOF' > "${MP3_CONVERTER_SCRIPT_FILE}"
+#!/usr/bin/env bash
+# ==============================================================================
+# X-Playlist for Kids – Automatischer MP3-Konverter (320 kbps)
+# Wandelt Nicht-MP3-Dateien (FLAC, M4A, OGG, WAV, OPUS, WMA, AAC) in MP3 um
+# und loescht das Original erst nach erfolgreicher Konvertierung.
+# ==============================================================================
+
+set -euo pipefail
+
+MUSIC_DIR="${MUSIC_DIR:?MUSIC_DIR nicht gesetzt}"
+PUID="${PUID:-1000}"
+PGID="${PGID:-1000}"
+LOCK_FILE="/tmp/playlist4kids-mp3-converter.lock"
+
+exec 9>"${LOCK_FILE}"
+if ! flock -n 9; then
+  exit 0
+fi
+
+if [[ ! -d "${MUSIC_DIR}" ]]; then
+  exit 0
+fi
+
+# Nur Dateien aelter als 2 Minuten verarbeiten (schuetzt aktive Downloads & Syncthing)
+find "${MUSIC_DIR}" -type f -mmin +2 \
+  ! -name '.syncthing.*' \
+  ! -name '*.tmp' \
+  ! -name '*.part' \
+  ! -name '.converting-*' \
+  \( -iname '*.flac' -o -iname '*.m4a' -o -iname '*.ogg' -o -iname '*.wav' -o -iname '*.opus' -o -iname '*.wma' -o -iname '*.aac' \) \
+  -print0 | while IFS= read -r -d '' src_file; do
+
+  dir_name="$(dirname "${src_file}")"
+  base_name="$(basename "${src_file}")"
+  stem="${base_name%.*}"
+  target_mp3="${dir_name}/${stem}.mp3"
+  tmp_mp3="${dir_name}/.converting-${stem}.mp3"
+
+  echo "[MP3-CONVERTER] Konvertiere: ${src_file}"
+  if ffmpeg -nostdin -loglevel error -y -i "${src_file}" -vn -c:a libmp3lame -b:a 320k -map_metadata 0 -id3v2_version 3 "${tmp_mp3}"; then
+    mv -f "${tmp_mp3}" "${target_mp3}"
+    chown "${PUID}:${PGID}" "${target_mp3}" || true
+    rm -f "${src_file}"
+    echo "[MP3-CONVERTER] OK -> ${target_mp3} (Original entfernt)"
+  else
+    rm -f "${tmp_mp3}"
+    echo "[MP3-CONVERTER] FEHLER bei ${src_file} – Original bleibt erhalten." >&2
+  fi
+done
+SHEOF
+
+  chmod 755 "${MP3_CONVERTER_SCRIPT_FILE}"
+  chown "${PUID}:${PGID}" "${MP3_CONVERTER_SCRIPT_FILE}"
+
+  cat <<EOF > /etc/systemd/system/playlist4kids-mp3-converter.service
+[Unit]
+Description=X-Playlist for Kids Automatischer MP3-Konverter (ffmpeg 320 kbps)
+After=local-fs.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=${ENV_FILE}
+ExecStart=${MP3_CONVERTER_SCRIPT_FILE}
+Nice=15
+IOSchedulingClass=idle
+EOF
+
+  cat <<'EOF' > /etc/systemd/system/playlist4kids-mp3-converter.timer
+[Unit]
+Description=X-Playlist for Kids MP3-Konverter Timer (alle 5 Minuten)
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Unit=playlist4kids-mp3-converter.service
+
+[Install]
+WantedBy=timers.target
+EOF
+
+  systemctl daemon-reload
+  systemctl enable --now playlist4kids-mp3-converter.timer
+else
+  echo "[7/8] MP3-Konverter uebersprungen (ENABLE_MP3_CONVERTER=false)."
+fi
+
+# 10. Optional: GPIO-Hardware-Steuerung (6-Bit-Leiste, 3-Pin-Piezo, Status-LED)
 if [[ "${ENABLE_HARDWARE_CTRL}" == "true" ]]; then
-  echo "[7/7] Richte Hardware-Dienst fuer 6-Bit-Leiste, 3-Pin-Piezo & Status-LED ein..."
+  echo "[8/8] Richte Hardware-Dienst fuer 6-Bit-Leiste, 3-Pin-Piezo & Status-LED ein..."
   cat <<'PYEOF' > "${HARDWARE_SCRIPT_FILE}"
 #!/usr/bin/env python3
 """
 X-Playlist for Kids – Hardware-Steuerung (6-Bit-Button-Leiste, 3-Pin-Piezo, Status-LED)
-Pinbelegung gemaess HARDWARE.md (BCM-Nummern werden aus .env uebergeben):
-  - 6-Bit-Leiste (gegen GND Pin 20, interner Pull-Up):
-      K1 (MODE) = GPIO 24 (Pin 18)
-      K2 (PLAY) = GPIO 25 (Pin 22)
-      K3 (PREV) = GPIO 20 (Pin 38)
-      K4 (NEXT) = GPIO 23 (Pin 16)
-      K5 (VOL-) = GPIO 22 (Pin 15)
-      K6 (VOL+) = GPIO 27 (Pin 13)
-  - Aktives 3-Pin-Piezo-Modul:
-      VCC = Pin 17 (3,3 V), I/O = GPIO 5 (Pin 29), GND = Pin 30
-  - Gruene Status-LED (mit 330 Ohm Vorwiderstand):
-      + Anode = GPIO 17 (Pin 11), - Kathode = Pin 9 (GND)
 """
 
 import logging
@@ -380,7 +515,6 @@ feedback_lock = threading.Lock()
 
 
 def signal_ready() -> None:
-    """System bereit: LED dauerhaft EIN + kurzer Bestaetigungston."""
     with feedback_lock:
         status_led.on()
         piezo.on()
@@ -389,7 +523,6 @@ def signal_ready() -> None:
 
 
 def signal_ack() -> None:
-    """Tastendruck erkannt: kurzes Aufblinken + kurzer Quittungston."""
     with feedback_lock:
         status_led.off()
         piezo.on()
@@ -400,7 +533,6 @@ def signal_ack() -> None:
 
 
 def signal_warning() -> None:
-    """Fehler/Warnung: schnelles Blinken + doppelter Warnton."""
     with feedback_lock:
         for _ in range(2):
             status_led.off()
@@ -412,12 +544,6 @@ def signal_warning() -> None:
 
 
 def handle_action(slot: int, label: str, trigger_type: str) -> None:
-    """
-    Zentraler Ausloeser fuer 3-fach-Belegung:
-      - single -> Playlist 1..6
-      - double -> Playlist 7..12
-      - hold   -> Sonderfunktion (Zufallsmix / Systemcheck)
-    """
     signal_ack()
     if trigger_type == "single":
         logging.info("Taste %d (%s) Einfachklick -> Playlist %d", slot, label, slot)
@@ -534,7 +660,7 @@ EOF
   systemctl daemon-reload
   systemctl enable --now playlist4kids-hw.service
 else
-  echo "[7/7] Hardware-Dienst uebersprungen (ENABLE_HARDWARE_CTRL=false)."
+  echo "[8/8] Hardware-Dienst uebersprungen (ENABLE_HARDWARE_CTRL=false)."
 fi
 
 IP_ADDR="$(hostname -I | awk '{print $1}')"
@@ -543,17 +669,17 @@ echo "==========================================================================
 echo "  INSTALLATION ABGESCHLOSSEN (${NODE_NAME})"
 echo "=============================================================================="
 if [[ "${ENABLE_NAVIDROME}" == "true" ]]; then
-  echo "  Navidrome:  http://${IP_ADDR}:${NAVIDROME_PORT}"
+  echo "  Navidrome:       http://${IP_ADDR}:${NAVIDROME_PORT}"
 fi
 if [[ "${ENABLE_SYNCTHING}" == "true" ]]; then
-  echo "  Syncthing:  http://${IP_ADDR}:${SYNCTHING_WEB_PORT}"
+  echo "  Syncthing:       http://${IP_ADDR}:${SYNCTHING_WEB_PORT}"
 fi
 if [[ "${ENABLE_SLSKD}" == "true" ]]; then
-  echo "  slskd:      http://${IP_ADDR}:${SLSKD_WEB_PORT}"
+  echo "  slskd:           http://${IP_ADDR}:${SLSKD_WEB_PORT}  (P2P-Port: ${SLSKD_LISTEN_PORT})"
 fi
-echo "  Musikordner:    ${MUSIC_DIR}"
-echo "  Playlist-Ordner:${PLAYLIST_DIR}"
-echo "  DB-Backup:      ${BACKUP_DB_FILE}"
+echo "  Musikordner:     ${MUSIC_DIR}"
+echo "  Playlist-Ordner: ${PLAYLIST_DIR}"
+echo "  DB-Backup:       ${BACKUP_DB_FILE}"
 if [[ "${ALLOW_CHILD_DELETE}" == "false" && "${NODE_ROLE}" == "kind" ]]; then
   echo ""
   echo "  [LOESCHSCHUTZ AKTIV] Stelle in Syncthing fuer den Musikordner den Typ"
