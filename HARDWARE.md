@@ -14,10 +14,11 @@ Diese Anleitung beschreibt alle benötigten Bauteile (inkl. Einkaufsliste), die 
 
 | Komponente | Spezifikation / Suchbegriff | Menge (pro Node) | Hinweis / Kauflink |
 | :--- | :--- | :---: | :--- |
-| **Raspberry Pi** | **Pi 3B, Pi 3B+ oder Pi 4** (mind. 1 GB RAM) | 1× | Pi Zero 2 W (512 MB RAM) nur für Testbetrieb (siehe [FAQ.md](FAQ.md)) |
-| **Netzteil** | **5 V / mind. 2,5 A** (stabilisiertes Markennetzteil) | 1× | Verhindert Unterspannung & WLAN-Abbrüche |
-| **System-microSD** | Marken-microSD (Class 10 / A1 oder A2) | 1× | Kinder-Pi: 32–64 GB · **Admin-Pi: 4- bis 5-fach grösser (z. B. 128–256 GB)** |
-| **Berührungsschutzgehäuse** | Passendes Raspberry-Pi-Gehäuse mit GPIO-Zugang | 1× | Schützt die Platine im Kinderzimmer |
+| **Raspberry Pi** | **Pi 3B, Pi 3B+ oder Pi 4** (mind. 1 GB RAM) | 1× | Pi Zero 2 W (512 MB RAM) nur für Testbetrieb (siehe [FAQ.md](FAQ.md)) [t1p.de/tmrf0](https://t1p.de/tmrf0) |
+| **Netzteil** | **5 V / mind. 2,5 A** (stabilisiertes Markennetzteil) | 1× | Verhindert Unterspannung & WLAN-Abbrüche [t1p.de/277cm](https://t1p.de/277cm) |
+| **Kühlsatz** | **3-teilig mit 3M-Klebefolie** (passive Kühlung) | 1× | [t1p.de/277cm](https://t1p.de/pwq2n) |
+| **System-microSD** | Marken-microSD (Class 10 / A1 oder A2) | 1× | Kinder-Pi: 32–64 GB · **Admin-Pi: 4- bis 5-fach grösser (z. B. 128–256 GB)** [t1p.de/1dd4l](https://t1p.de/1dd4l) |
+| **Berührungsschutzgehäuse** | Passendes Raspberry-Pi-Gehäuse mit GPIO-Zugang | 1× | Schützt die Platine im Kinderzimmer [t1p.de/hj58u](https://t1p.de/hj58u) |
 | **6-Bit-Button-Leiste** | 6-Tasten-Platine mit **7 Anschlüssen** (`GND` + `K1`–`K6`) | 1× | Aufdruck: `MODE`, `PLAY`, `PREV`, `NEXT`, `VOL-`, `VOL+` |
 | **Aktives Piezo-Modul** | **3-Pin-Summer-Modul** (`VCC`, `I/O`, `GND`), 3,3-V-tauglich | 1× | Akustische Rückmeldung (Tastendruck, Status, Warnung) |
 | **Status-LED (grün)** | LED 5 mm (grün) + **330 Ω Vorwiderstand** (¼ W) | je 1× | Farbcode 4-Ring: Orange – Orange – Braun – Gold |
