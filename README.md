@@ -105,17 +105,17 @@ Bevor `setup.sh` läuft, muss das Betriebssystem sauber auf die System-microSD g
 2. Wähle dein Raspberry-Pi-Modell und als Betriebssystem **Raspberry Pi OS Lite (64-Bit)** *(ohne Desktop-Oberfläche – spart RAM und sorgt für maximale Stabilität)*.
 3. Öffne vor dem Schreiben die **Einstellungen (OS Customisation)** und konfiguriere:
    * **Hostname:** z. B. `pi-admin1`, `pi-kind1`, `pi-kind2` oder `pi-kind3`
-   * **Benutzername & Passwort:** eigenen Linux-Benutzer anlegen
+   * **Benutzername & Passwort:** eigenen Linux-Benutzer anlegen *(Standard in `.env.example`: `sysadmin`)*
    * **WLAN & Zeitzone:** Heimnetz-WLAN sowie Zeitzone `Europe/Zurich` eintragen
    * **Dienste:** **SSH aktivieren** (mit Passwort-Authentifizierung)
 4. Image schreiben, microSD in den Pi einlegen, einschalten und 2 Minuten warten.
-5. **Fixe IP-Adresse im Router vergeben:** Reserviere im Router per DHCP-Reservierung für jeden Pi eine dauerhafte IP-Adresse. So bleiben Browser-Lesezeichen, Port-Forwarding (`50301`–`50304`) und VPN-Zugriffe von unterwegs dauerhaft stabil.
+5. **Fixe IP-Adresse im Router vergeben:** Reserviere im Router per DHCP-Reservierung für jeden Pi eine dauerhafte IP-Adresse. So bleiben Browser-Lesezeichen, Port-Forwarding (`Kind 1–3: 50301–50303`, `Admin: 50309` bzw. `50301`) und VPN-Zugriffe von unterwegs dauerhaft stabil.
 
 ---
 
 ### 2. INSTALLATION (Raspberry Pi Node einrichten)
 
-Verbinde dich per SSH mit dem Pi (`ssh <benutzer>@<PI-IP>`). Die Datei `.env.example` dient als **Vorlage** und bleibt unverändert – kopiere sie direkt im Ordner `playlist4kids` nach **`.env`** und passe sie gemäss der Checkliste ganz oben in der Datei an:
+Verbinde dich per SSH mit dem Pi (`ssh sysadmin@<PI-IP>`). Die Datei `.env.example` dient als **Vorlage** und bleibt unverändert – kopiere sie direkt im Ordner `playlist4kids` nach **`.env`** und passe sie gemäss der Checkliste ganz oben in der Datei an:
 
 1. **Repository herunterladen & in den Ordner wechseln:**
    ```bash
