@@ -4,6 +4,7 @@
 # ==============================================================================
 # Dieses Skript ENTFERNT die komplette X-Playlist-for-Kids-Installation:
 #   - Stoppt und entfernt den Hardware-Systemd-Dienst (playlist4kids-hw.service)
+#   - Stoppt und entfernt den MP3-Konverter-Timer & -Dienst
 #   - Entfernt den naechtlichen Backup-Cronjob (/etc/cron.d/playlist4kids-backup)
 #   - Stoppt und entfernt alle Docker-Container und Netzwerke dieses Projekts
 #   - Entfernt den WLAN-Powersave-Fix (/etc/NetworkManager/conf.d/99-wifi-powersave-off.conf)
@@ -22,8 +23,8 @@ ENV_FILE="${SCRIPT_DIR}/.env"
 # Standardwerte, falls .env bereits entfernt wurde
 INSTALL_DIR="/opt/playlist4kids"
 DOCKER_COMPOSE_FILE="/opt/playlist4kids/docker-compose.yml"
-MUSIC_DIR="/soulseek/kind1"
-PLAYLIST_DIR="/soulseek/kind1-playlist"
+MUSIC_DIR="/home/sysadmin/root/db/mediadatax/soulseek/kind1"
+PLAYLIST_DIR="/home/sysadmin/root/db/mediadatax/soulseek/kind1-playlist"
 
 if [[ "${EUID}" -ne 0 ]]; then
   echo "[FEHLER] Bitte dieses DEINSTALLATIONS-Skript mit sudo ausfuehren: sudo bash uninstall.sh"
@@ -42,8 +43,9 @@ echo "  ACHTUNG: DEINSTALLATION VON X-PLAYLIST FOR KIDS"
 echo "=============================================================================="
 echo "  Folgende Komponenten werden ENTFERNT:"
 echo "    - Systemd-Dienst:   playlist4kids-hw.service"
+echo "    - MP3-Konverter:    playlist4kids-mp3-converter.timer & .service"
 echo "    - Backup-Cronjob:   /etc/cron.d/playlist4kids-backup"
-echo "    - Docker-Container: Navidrome, Syncthing, slskd (gemaess Compose-Datei)"
+echo "    - Docker-Container: Navidrome, Syncthing, slskd"
 echo "    - WLAN-Konfig:      /etc/NetworkManager/conf.d/99-wifi-powersave-off.conf"
 echo "    - Programmordner:   ${INSTALL_DIR}"
 echo ""
@@ -61,20 +63,30 @@ if [[ "${1:-}" != "--yes" ]]; then
 fi
 
 # 1. Hardware-Systemd-Dienst entfernen
-echo "[1/5] Stoppe und entferne Hardware-Dienst..."
+echo "[1/6] Stoppe und entferne Hardware-Dienst..."
 if systemctl list-unit-files | grep -q "^playlist4kids-hw.service"; then
   systemctl disable --now playlist4kids-hw.service || true
 fi
 rm -f /etc/systemd/system/playlist4kids-hw.service
+
+# 2. MP3-Konverter-Timer und -Dienst entfernen
+echo "[2/6] Stoppe und entferne automatischen MP3-Konverter..."
+if systemctl list-unit-files | grep -q "^playlist4kids-mp3-converter.timer"; then
+  systemctl disable --now playlist4kids-mp3-converter.timer || true
+fi
+systemctl stop playlist4kids-mp3-converter.service 2>/dev/null || true
+rm -f /etc/systemd/system/playlist4kids-mp3-converter.timer
+rm -f /etc/systemd/system/playlist4kids-mp3-converter.service
+rm -f /tmp/playlist4kids-mp3-converter.lock
 systemctl daemon-reload
 
-# 2. Backup-Cronjob entfernen
-echo "[2/5] Entferne Backup-Cronjob..."
+# 3. Backup-Cronjob entfernen
+echo "[3/6] Entferne Backup-Cronjob..."
 rm -f /etc/cron.d/playlist4kids-backup
 rm -f /var/log/playlist4kids-backup.log
 
-# 3. Docker-Container stoppen und entfernen
-echo "[3/5] Stoppe und entferne Docker-Container..."
+# 4. Docker-Container stoppen und entfernen
+echo "[4/6] Stoppe und entferne Docker-Container..."
 if [[ -f "${DOCKER_COMPOSE_FILE}" ]] && command -v docker >/dev/null 2>&1; then
   docker compose -f "${DOCKER_COMPOSE_FILE}" down --remove-orphans || true
 else
@@ -83,8 +95,8 @@ else
   fi
 fi
 
-# 4. WLAN-Powersave-Konfiguration entfernen
-echo "[4/5] Entferne WLAN-Powersave-Fix..."
+# 5. WLAN-Powersave-Konfiguration entfernen
+echo "[5/6] Entferne WLAN-Powersave-Fix..."
 if [[ -f /etc/NetworkManager/conf.d/99-wifi-powersave-off.conf ]]; then
   rm -f /etc/NetworkManager/conf.d/99-wifi-powersave-off.conf
   if systemctl is-active --quiet NetworkManager; then
@@ -92,8 +104,8 @@ if [[ -f /etc/NetworkManager/conf.d/99-wifi-powersave-off.conf ]]; then
   fi
 fi
 
-# 5. Installationsordner entfernen (Sicherheitspruefung gegen versehentliches rm -rf /)
-echo "[5/5] Entferne Programmordner ${INSTALL_DIR}..."
+# 6. Installationsordner entfernen (Sicherheitspruefung gegen versehentliches rm -rf /)
+echo "[6/6] Entferne Programmordner ${INSTALL_DIR}..."
 if [[ -n "${INSTALL_DIR}" && "${INSTALL_DIR}" != "/" && "${INSTALL_DIR}" != "/home" && "${INSTALL_DIR}" != "/opt" ]]; then
   rm -rf "${INSTALL_DIR}"
 else
@@ -107,5 +119,5 @@ echo "==========================================================================
 echo "  Deine Musikdateien und Jahres-Playlisten blieben sicher erhalten unter:"
 echo "    - ${MUSIC_DIR}"
 echo "    - ${PLAYLIST_DIR}"
-echo "  (Docker selbst blieb auf dem System installiert.)"
+echo "  (Docker und ffmpeg blieben auf dem System installiert.)"
 echo "=============================================================================="
