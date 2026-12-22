@@ -1,23 +1,30 @@
 # Hardware- & Lötanleitung – X-Playlist for Kids
 
-[← Zurück zur Übersicht (README.md)](README.md)
+[← Zurück zur Übersicht (README.md)](README.md) · [FAQ & Praxistipps (FAQ.md)](FAQ.md) · [Entwickler-Doku (DEVELOPER.md)](DEVELOPER.md)
 
-Diese Anleitung beschreibt alle benötigten Bauteile, die vollständige GPIO-Pinbelegung sowie die schrittweise Verkabelung für einen Kinder-Node (`pi-kind1` bis `pi-kind3`). Der zentrale Admin-Node (`pi-admin1`) benötigt nur den Raspberry Pi, ein stabiles Netzteil und eine microSD-Karte – Tasterleiste, Piezo und Status-LED sind dort optional.
+Diese Anleitung beschreibt alle benötigten Bauteile (inkl. Einkaufsliste), die vollständige GPIO-Pinbelegung sowie die schrittweise Verkabelung für deine Raspberry-Pi-Nodes (`pi-admin1` sowie `pi-kind1` bis `pi-kind3`).
+
+> **Hinweis zum Admin-Pi (`pi-admin1`):** Plane für den Admin-Pi die **4- bis 5-fache microSD-Kapazität** gegenüber den Kinder-Pis ein, da dort die MP3-Sammlungen aller Kinder physisch zusammenlaufen. Auch der Admin-Pi kann auf Wunsch mit 6-Bit-Button-Leiste, Piezo und Status-LED ausgestattet werden (ideal für Tests und Präsentationen; in `.env` einfach `ENABLE_HARDWARE_CTRL=true` belassen).
 
 ---
 
-## 1. Stückliste (pro Kinder-Node)
+## 1. Einkaufsliste & Stückliste
 
-| Komponente | Empfohlene Spezifikation | Hinweis |
-| :--- | :--- | :--- |
-| **Raspberry Pi** | **Pi 3B, Pi 3B+ oder Pi 4** (mind. 1 GB RAM) | Pi Zero 2 W (512 MB RAM) läuft im Testbetrieb am Limit – für den Dauerbetrieb mind. 1 GB RAM wählen |
-| **Netzteil** | **5 V / mind. 2,5 A** (stabilisiertes Markennetzteil) | Verhindert Unterspannung und WLAN-Abbrüche bei Downloads |
-| **System-microSD** | 32 GB – 128 GB (Class 10 / A1 oder A2) | Für Betriebssystem, Docker-Container und lokale Musiksammlung |
-| **6-Bit-Button-Leiste** | Taster-Platine mit **6 Tasten und 7 Anschlüssen** (`GND` + `K1` bis `K6`) | Platinenaufdruck: `MODE`, `PLAY`, `PREV`, `NEXT`, `VOL-`, `VOL+` |
-| **Aktives Piezo-Modul** | **3-Pin-Modul** (`VCC`, `I/O`, `GND`), geeignet für 3,3 V | Liefert akustische Rückmeldung (Tastendruck, Status, Fehler) |
-| **Status-LED** *(neu)* | 1× LED 5 mm (grün) + **1× 330 Ω Vorwiderstand** | Farbcode 4-Ring-Widerstand: Orange – Orange – Braun – Gold |
-| **Kabel & Isolierung** | Dupont-Steckbrücken / Litze (0,14–0,25 mm²), Schrumpfschlauch | Alle freien Lötstellen sauber isolieren |
-| **Offline-Wiedergabe** | USB-microSD-Kartenleser + microSD-Karte + Kopfhörer mit microSD-Slot | Ermöglicht komplett bildschirmfreies Hören überall |
+*(Hinweis: Kauflinks können sich im Laufe der Zeit ändern – die Spalte «Suchbegriff / Spezifikation» beschreibt deshalb jedes Bauteil eindeutig für den Nachkauf.)*
+
+| Komponente | Spezifikation / Suchbegriff | Menge (pro Node) | Hinweis / Kauflink |
+| :--- | :--- | :---: | :--- |
+| **Raspberry Pi** | **Pi 3B, Pi 3B+ oder Pi 4** (mind. 1 GB RAM) | 1× | Pi Zero 2 W (512 MB RAM) nur für Testbetrieb (siehe [FAQ.md](FAQ.md)) |
+| **Netzteil** | **5 V / mind. 2,5 A** (stabilisiertes Markennetzteil) | 1× | Verhindert Unterspannung & WLAN-Abbrüche |
+| **System-microSD** | Marken-microSD (Class 10 / A1 oder A2) | 1× | Kinder-Pi: 32–64 GB · **Admin-Pi: 4- bis 5-fach grösser (z. B. 128–256 GB)** |
+| **Berührungsschutzgehäuse** | Passendes Raspberry-Pi-Gehäuse mit GPIO-Zugang | 1× | Schützt die Platine im Kinderzimmer |
+| **6-Bit-Button-Leiste** | 6-Tasten-Platine mit **7 Anschlüssen** (`GND` + `K1`–`K6`) | 1× | Aufdruck: `MODE`, `PLAY`, `PREV`, `NEXT`, `VOL-`, `VOL+` |
+| **Aktives Piezo-Modul** | **3-Pin-Summer-Modul** (`VCC`, `I/O`, `GND`), 3,3-V-tauglich | 1× | Akustische Rückmeldung (Tastendruck, Status, Warnung) |
+| **Status-LED (grün)** | LED 5 mm (grün) + **330 Ω Vorwiderstand** (¼ W) | je 1× | Farbcode 4-Ring: Orange – Orange – Braun – Gold |
+| **Kabel & Isolierung** | Dupont-Steckbrücken / Litze (0,14–0,25 mm²), Schrumpfschlauch | Set | Alle freien Lötstellen sauber isolieren |
+| **Offline-Kopfhörer** | Bluetooth-Kopfhörer mit **microSD-Kartenslot** | 1× pro Kind | Bildschirmfreies Hören ohne Handy & WLAN |
+| **Kinder-microSD-Karte** | 32 GB microSD-Karte (FAT32) | 1× pro Kind | Steckt direkt im Offline-Kopfhörer |
+| **Kartenleser & Kabel** | USB-C-microSD-Kartenleser + USB-A-auf-USB-C-Kabel | 1× | Zum Kopieren der MP3-Playlisten am Pi |
 
 ---
 
@@ -64,7 +71,7 @@ Die 6 Tasten teilen sich auf der Platine bereits eine gemeinsame Masse-Leiterbah
 
 * **Einfachklick (kurz):** Startet Playlist 1 bis 6 (`K1` bis `K6`).
 * **Doppelklick:** Startet Playlist 7 bis 12.
-* **1 Sekunde halten:** Löst Sonderfunktionen aus (z. B. Zufallsmix oder Systemcheck).
+* **1 Sekunde halten:** Löst Sonderfunktionen aus (z. B. Zufallsmix, Systemcheck oder Abbrechen & Auswerfen – Details siehe [DEVELOPER.md](DEVELOPER.md)).
 
 ---
 
@@ -74,7 +81,7 @@ Das Piezo-Modul wird direkt über drei Leitungen versorgt und angesteuert. Bei d
 
 ![Lötschema 3: 3-Pin-Piezo-Modul und Status-LED mit 330 Ohm](images/loetschema-3-piezo-led.svg)
 
-**Geplante Rückmeldung über Status-LED & Piezo:**
+**Rückmeldung über Status-LED & Piezo:**
 
 | Zustand | Status-LED (`GPIO 17`) | Piezo-Summer (`GPIO 5`) |
 | :--- | :--- | :--- |
