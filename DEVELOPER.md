@@ -9,14 +9,16 @@ Diese Datei dokumentiert die internen Mechanismen, Steuerungslogiken und Archite
 ## 1. Architektur- & Parameter-Prinzipien
 
 * **Strikt flache `.env`-Parameter:** In der `.env` dürfen keine verschachtelten Variablen (wie `${A}/${B}`) verwendet werden. Jeder Pfad und Wert steht vollständig im Klartext ab `/`. `setup.sh` bricht beim Start automatisch ab, falls ein `$` in einer Wertzuweisung oder ein relativer Pfad erkannt wird.
-* **Ein einziger Musikordner (`MUSIC_DIR`):** `slskd`, `Navidrome` (Read-Only-Bibliothek), `Syncthing` (Multi-Pi-Abgleich) und `mp3-converter.sh` greifen alle auf exakt denselben absoluten Pfad zu.
-* **Admin-Pi 4-Ordner-Struktur (Master-Archiv):** Der Admin-Pi (`pi-admin1`) verfügt über die **4- bis 5-fache microSD-Kapazität** gegenüber den Kinder-Pis. Dort zeigt `MUSIC_DIR` auf das Hauptverzeichnis (z. B. `/home/sysadmin/soulseek`), während `PLAYLIST_DIR` sauber daneben liegt (`/home/sysadmin/soulseek-playlist`):
+* **Identische Pfade auf Admin- und Kinder-Pis:** Auf allen Nodes stehen exakt dieselben drei Pfade in der `.env` (`MUSIC_DIR=/home/sysadmin/soulseek`, `PLAYLIST_DIR=/home/sysadmin/playlists`, `BACKUP_DB_FILE=/home/sysadmin/playlists/navidrome-backup.db`). `slskd`, `Navidrome` (Read-Only-Bibliothek), `Syncthing` (Multi-Pi-Abgleich) und `mp3-converter.sh` greifen alle auf denselben absoluten `MUSIC_DIR`-Pfad zu.
+* **Admin-Pi 4-Ordner-Struktur (Master-Archiv):** Der Admin-Pi (`pi-admin1`) verfügt über die **4- bis 5-fache microSD-Kapazität** gegenüber den Kinder-Pis. Bei `NODE_ROLE=admin` legt `setup.sh` automatisch `${MUSIC_DIR}/admin` an und verdrahtet `/downloads/admin` als Download-Ziel, während der Upload-Share auf `/downloads` (`/home/sysadmin/soulseek`) bleibt:
   ```text
   /home/sysadmin/soulseek/          <-- MUSIC_DIR (Share & Navidrome-Basis)
   ├── admin/                        <-- automatisch von setup.sh angelegt (slskd-Downloads)
   ├── kind1/                        <-- Syncthing-Sync von pi-kind1 (/data/musik/kind1)
   ├── kind2/                        <-- Syncthing-Sync von pi-kind2 (/data/musik/kind2)
   └── kind3/                        <-- Syncthing-Sync von pi-kind3 (/data/musik/kind3)
+
+  /home/sysadmin/playlists/         <-- PLAYLIST_DIR (Jahres-Playlisten & navidrome-backup.db)
   ```
 * **Sichere Trennung bei Deinstallation:** `uninstall.sh` entfernt ausschliesslich Dienste, Container, Timer, Cronjobs, den WLAN-Fix und `/opt/playlist4kids` – `MUSIC_DIR` und `PLAYLIST_DIR` werden niemals gelöscht.
 
