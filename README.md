@@ -2,6 +2,15 @@
 
 # X-Playlist for Kids – Die bildschirmfreie Kinder-Musikbox
 
+![Version](https://img.shields.io/badge/Version-1.0-orange)
+![OS](https://img.shields.io/badge/OS-Raspberry%20Pi%20OS%20Lite-blue)
+![Hardware](https://img.shields.io/badge/Hardware-Raspberry%20Pi%203%2F4-green)
+![Stack](https://img.shields.io/badge/Stack-Docker%20%7C%20Python%203-ffd343)
+![Lizenz](https://img.shields.io/badge/Lizenz-CC%20BY--NC--SA%204.0-lightgrey)
+![Vibe](https://img.shields.io/badge/Vibe-100%25%20Bildschirmfrei-orange)
+![Ziel](https://img.shields.io/badge/Ziel-Familienfrieden-success)
+![Modus](https://img.shields.io/badge/Modus-Lokal%20%26%20Offline-red)
+
 Bildschirmfreies Multi-Pi-Musiksystem für Familien – mit **slskd**, **Navidrome**, **Syncthing**, automatischem MP3-Konverter, Löschschutz, microSD-Kopfhörern und Langzeit-Backup.
 
 > **Direkt loslegen:** Du willst erst sehen, wie einfach die Einrichtung in wenigen Schritten läuft? **[→ Direkt zum Schnellstart (Vorbereitung, Installation & Rückbau)](#schnellstart-vorbereitung-installation--rückbau)**
@@ -90,7 +99,7 @@ playlist4kids/
 ├── setup.sh           # Automatische Einrichtung eines Pi-Nodes
 ├── uninstall.sh       # Saubere Deinstallation / Rückbau
 ├── LICENSE            # CC BY-NC-SA 4.0 Lizenz
-└── images/            # Projektgrafiken & technische SVG-Schemen
+└── images/            # Projektgrafiken, Icons & technische SVG-Schemen
 ```
 
 ---
