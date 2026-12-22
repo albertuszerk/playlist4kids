@@ -12,7 +12,7 @@
 #   - Erzeugt docker-compose.yml (Navidrome, Syncthing, slskd) und startet sie
 #   - Richtet das naechtliche Zeitkapsel-Backup (navidrome-backup.db + *-JJJJ.m3u) ein
 #   - Richtet den automatischen MP3-Konverter (Systemd-Timer alle 5 Min.) ein
-#   - Richtet den GPIO-Dienst fuer 6-Bit-Leiste, 3-Pin-Piezo & Status-LED ein
+#   - Richtet den GPIO-Dienst inkl. microSD-Kopierlogik (6-Bit-Leiste, Piezo, LED) ein
 # ==============================================================================
 
 set -euo pipefail
@@ -91,7 +91,7 @@ echo "[OK] Konfiguration geladen fuer Knoten '${NODE_NAME}' (Rolle: ${NODE_ROLE}
 # 3. Systempakete und Docker sicherstellen
 echo "[1/8] Pruefe benoetigte Systempakete..."
 apt-get update -qq
-apt-get install -y -qq ca-certificates curl python3 cron
+apt-get install -y -qq ca-certificates curl python3 cron util-linux
 
 if [[ "${ENABLE_MP3_CONVERTER}" == "true" ]]; then
   apt-get install -y -qq ffmpeg
@@ -492,18 +492,26 @@ else
   echo "[7/8] MP3-Konverter uebersprungen (ENABLE_MP3_CONVERTER=false)."
 fi
 
-# 10. Optional: GPIO-Hardware-Steuerung (6-Bit-Leiste, 3-Pin-Piezo, Status-LED)
+# 10. Optional: GPIO-Hardware-Steuerung inkl. microSD-Kopierlogik
 if [[ "${ENABLE_HARDWARE_CTRL}" == "true" ]]; then
-  echo "[8/8] Richte Hardware-Dienst fuer 6-Bit-Leiste, 3-Pin-Piezo & Status-LED ein..."
+  echo "[8/8] Richte Hardware-Dienst inkl. microSD-Kopierlogik ein..."
   cat <<'PYEOF' > "${HARDWARE_SCRIPT_FILE}"
 #!/usr/bin/env python3
 """
-X-Playlist for Kids – Hardware-Steuerung (6-Bit-Button-Leiste, 3-Pin-Piezo, Status-LED)
+X-Playlist for Kids – Hardware-Steuerung & microSD-Kopierlogik
+Bedienung ueber 6-Bit-Button-Leiste (Einfachklick, Doppelklick, 1s Halten),
+aktives 3-Pin-Piezo-Modul und gruene Status-LED.
 """
 
+import json
 import logging
 import os
+import random
+import re
+import shutil
 import signal
+import sqlite3
+import subprocess
 import sys
 import threading
 import time
@@ -513,6 +521,9 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
 )
+
+MUSIC_DIR = os.environ.get("MUSIC_DIR", "/home/sysadmin/soulseek")
+NAVIDROME_DB_FILE = os.environ.get("NAVIDROME_DB_FILE", "/opt/playlist4kids/navidrome-data/navidrome.db")
 
 GPIO_BTN_1_MODE = int(os.environ.get("GPIO_BTN_1_MODE", "24"))
 GPIO_BTN_2_PLAY = int(os.environ.get("GPIO_BTN_2_PLAY", "25"))
@@ -524,12 +535,46 @@ GPIO_PIEZO_IO = int(os.environ.get("GPIO_PIEZO_IO", "5"))
 PIEZO_ACTIVE_LOW = os.environ.get("PIEZO_ACTIVE_LOW", "false").lower() == "true"
 GPIO_STATUS_LED = int(os.environ.get("GPIO_STATUS_LED", "17"))
 
+MOUNT_POINT = "/mnt/playlist4kids-sd"
 DOUBLE_CLICK_WINDOW = 0.45
 HOLD_SECONDS = 1.0
+MAX_RANDOM_TRACKS = 50
+SPACE_RESERVE_BYTES = 32 * 1024 * 1024  # 32 MB Sicherheitsreserve auf microSD
 
 status_led = LED(GPIO_STATUS_LED)
 piezo = DigitalOutputDevice(GPIO_PIEZO_IO, active_high=not PIEZO_ACTIVE_LOW, initial_value=False)
+
 feedback_lock = threading.Lock()
+copy_lock = threading.Lock()
+copy_in_progress = False
+abort_event = threading.Event()
+blink_stop_event = threading.Event()
+blink_thread = None
+
+
+# ------------------------------------------------------------------------------
+# Akustisches & optisches Feedback (Piezo + gruene Status-LED)
+# ------------------------------------------------------------------------------
+def start_busy_blink() -> None:
+    global blink_thread
+    blink_stop_event.clear()
+
+    def _blink_loop() -> None:
+        while not blink_stop_event.is_set():
+            status_led.toggle()
+            blink_stop_event.wait(0.4)
+
+    blink_thread = threading.Thread(target=_blink_loop, daemon=True)
+    blink_thread.start()
+
+
+def stop_busy_blink() -> None:
+    global blink_thread
+    blink_stop_event.set()
+    if blink_thread and blink_thread.is_alive():
+        blink_thread.join(timeout=1.0)
+    blink_thread = None
+    status_led.on()
 
 
 def signal_ready() -> None:
@@ -544,9 +589,27 @@ def signal_ack() -> None:
     with feedback_lock:
         status_led.off()
         piezo.on()
-        time.sleep(0.08)
+        time.sleep(0.07)
         piezo.off()
-        time.sleep(0.06)
+        time.sleep(0.05)
+        status_led.on()
+
+
+def signal_success() -> None:
+    with feedback_lock:
+        for _ in range(2):
+            piezo.on()
+            time.sleep(0.09)
+            piezo.off()
+            time.sleep(0.08)
+        status_led.on()
+
+
+def signal_eject() -> None:
+    with feedback_lock:
+        piezo.on()
+        time.sleep(0.25)
+        piezo.off()
         status_led.on()
 
 
@@ -555,20 +618,337 @@ def signal_warning() -> None:
         for _ in range(2):
             status_led.off()
             piezo.on()
-            time.sleep(0.14)
+            time.sleep(0.18)
             piezo.off()
             status_led.on()
-            time.sleep(0.10)
+            time.sleep(0.12)
 
 
+# ------------------------------------------------------------------------------
+# Hilfsfunktionen: Pfade, Navidrome-SQLite & USB-microSD-Erkennung
+# ------------------------------------------------------------------------------
+def resolve_host_path(db_path: str) -> str:
+    p = (db_path or "").strip()
+    if p.startswith("/music/"):
+        p = p[len("/music/"):]
+    elif p.startswith("/"):
+        if os.path.isfile(p):
+            return p
+        p = p.lstrip("/")
+    return os.path.join(MUSIC_DIR, p)
+
+
+def sanitize_track_name(name: str) -> str:
+    cleaned = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", name)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" .")
+    return cleaned[:100] or "track"
+
+
+def get_playlist_tracks_by_slot(slot_num: int):
+    """Laedt Titel fuer Playlist-Slot 1..12 aus Navidrome (Nummernpraefix oder alphabetisch)."""
+    if not os.path.isfile(NAVIDROME_DB_FILE):
+        logging.warning("Navidrome-DB nicht gefunden: %s", NAVIDROME_DB_FILE)
+        return None, []
+
+    conn = sqlite3.connect(f"file:{NAVIDROME_DB_FILE}?mode=ro", uri=True)
+    try:
+        cur = conn.cursor()
+        playlists = cur.execute("SELECT id, name FROM playlist ORDER BY name ASC").fetchall()
+        if not playlists:
+            return None, []
+
+        chosen = None
+        prefix_pattern = re.compile(rf"^0*{slot_num}(?:\b|[\s._\-])")
+        for pl_id, pl_name in playlists:
+            if prefix_pattern.match(pl_name.strip()):
+                chosen = (pl_id, pl_name)
+                break
+
+        if chosen is None:
+            if 1 <= slot_num <= len(playlists):
+                chosen = playlists[slot_num - 1]
+            else:
+                return None, []
+
+        pl_id, pl_name = chosen
+        rows = cur.execute(
+            """
+            SELECT mf.path
+            FROM playlist_tracks pt
+            JOIN media_file mf ON mf.id = pt.media_file_id
+            WHERE pt.playlist_id = ?
+            ORDER BY pt.id ASC
+            """,
+            (pl_id,),
+        ).fetchall()
+
+        files = []
+        for (rel_path,) in rows:
+            full_path = resolve_host_path(rel_path)
+            if os.path.isfile(full_path):
+                files.append(full_path)
+        return pl_name, files
+    finally:
+        conn.close()
+
+
+def get_starred_tracks():
+    """Laedt in Navidrome mit Stern markierte Titel."""
+    if not os.path.isfile(NAVIDROME_DB_FILE):
+        return []
+    conn = sqlite3.connect(f"file:{NAVIDROME_DB_FILE}?mode=ro", uri=True)
+    try:
+        cur = conn.cursor()
+        rows = cur.execute(
+            """
+            SELECT mf.path
+            FROM annotation a
+            JOIN media_file mf ON mf.id = a.item_id
+            WHERE a.item_type = 'media_file' AND a.starred = 1
+            ORDER BY a.starred_at DESC
+            """
+        ).fetchall()
+        return [resolve_host_path(r[0]) for r in rows if os.path.isfile(resolve_host_path(r[0]))]
+    except Exception as exc:
+        logging.warning("Favoriten konnten nicht gelesen werden: %s", exc)
+        return []
+    finally:
+        conn.close()
+
+
+def collect_all_mp3s():
+    """Sammelt alle vorhandenen MP3-Dateien in MUSIC_DIR."""
+    mp3s = []
+    for root, _dirs, filenames in os.walk(MUSIC_DIR):
+        for fn in filenames:
+            if fn.lower().endswith(".mp3") and not fn.startswith("."):
+                mp3s.append(os.path.join(root, fn))
+    return mp3s
+
+
+def find_usb_partition():
+    """Findet die erste angeschlossene USB-microSD-Partition (ignoriert System-SD mmcblk0)."""
+    try:
+        res = subprocess.run(
+            ["lsblk", "-J", "-o", "NAME,PATH,TYPE,RM,TRAN,MOUNTPOINT,FSTYPE"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        data = json.loads(res.stdout)
+    except Exception as exc:
+        logging.error("lsblk-Abfrage fehlgeschlagen: %s", exc)
+        return None, None
+
+    for dev in data.get("blockdevices", []):
+        name = dev.get("name", "")
+        if name.startswith("mmcblk"):
+            continue
+        is_usb = (dev.get("tran") == "usb") or (bool(dev.get("rm")) and name.startswith("sd"))
+        if not is_usb:
+            continue
+
+        children = dev.get("children") or []
+        for child in children:
+            if child.get("type") == "part" and child.get("path"):
+                return child.get("path"), child.get("mountpoint")
+
+        if dev.get("fstype") and dev.get("path"):
+            return dev.get("path"), dev.get("mountpoint")
+
+    return None, None
+
+
+def unmount_sd(mount_path: str) -> None:
+    try:
+        os.sync()
+        subprocess.run(["sync"], check=False)
+        if mount_path and os.path.ismount(mount_path):
+            subprocess.run(["umount", mount_path], check=False)
+            logging.info("microSD sicher ausgehaengt: %s", mount_path)
+    except Exception as exc:
+        logging.warning("Hinweis beim Aushaengen (%s): %s", mount_path, exc)
+
+
+def copy_tracks_to_sd(label: str, track_files) -> None:
+    global copy_in_progress
+
+    if not track_files:
+        logging.warning("Keine Dateien fuer '%s' gefunden.", label)
+        signal_warning()
+        return
+
+    dev_path, existing_mount = find_usb_partition()
+    if not dev_path:
+        logging.warning("Keine USB-microSD-Karte erkannt!")
+        signal_warning()
+        return
+
+    with copy_lock:
+        if copy_in_progress:
+            logging.info("Kopiervorgang laeuft bereits – neuer Auftrag ignoriert.")
+            signal_warning()
+            return
+        copy_in_progress = True
+        abort_event.clear()
+
+    mount_path = existing_mount or MOUNT_POINT
+    mounted_by_us = False
+
+    try:
+        if not existing_mount:
+            os.makedirs(MOUNT_POINT, exist_ok=True)
+            subprocess.run(["mount", dev_path, MOUNT_POINT], check=True)
+            mounted_by_us = True
+            logging.info("USB-microSD %s gemountet unter %s", dev_path, MOUNT_POINT)
+
+        if not os.path.ismount(mount_path) or mount_path in ("/", "/home", "/opt", "/mnt"):
+            raise RuntimeError(f"Ungueltiger Mountpoint: {mount_path}")
+
+        total_bytes = sum(os.path.getsize(f) for f in track_files)
+        card_total = shutil.disk_usage(mount_path).total
+        if total_bytes + SPACE_RESERVE_BYTES > card_total:
+            logging.error(
+                "Nicht genug Speicher auf microSD: benoetigt %.1f MB, Karte hat %.1f MB.",
+                total_bytes / (1024 * 1024),
+                card_total / (1024 * 1024),
+            )
+            signal_warning()
+            return
+
+        start_busy_blink()
+        logging.info("Starte Export '%s' (%d Titel, %.1f MB)...", label, len(track_files), total_bytes / (1024 * 1024))
+
+        # Karte leeren (System Volume Information ueberspringen)
+        for entry in os.listdir(mount_path):
+            if entry == "System Volume Information":
+                continue
+            entry_path = os.path.join(mount_path, entry)
+            if os.path.isdir(entry_path) and not os.path.islink(entry_path):
+                shutil.rmtree(entry_path, ignore_errors=True)
+            else:
+                try:
+                    os.remove(entry_path)
+                except OSError:
+                    pass
+
+        copied = 0
+        for idx, src in enumerate(track_files, start=1):
+            if abort_event.is_set():
+                logging.info("Kopiervorgang durch Benutzer abgebrochen (%d/%d kopiert).", copied, len(track_files))
+                break
+
+            base = os.path.basename(src)
+            stem, ext = os.path.splitext(base)
+            safe_stem = sanitize_track_name(stem)
+            dst_name = f"{idx:03d}_{safe_stem}{ext.lower()}"
+            dst_path = os.path.join(mount_path, dst_name)
+
+            shutil.copyfile(src, dst_path)
+            copied += 1
+
+        unmount_sd(mount_path)
+        stop_busy_blink()
+
+        if abort_event.is_set():
+            signal_eject()
+        else:
+            logging.info("Export '%s' erfolgreich abgeschlossen (%d Titel).", label, copied)
+            signal_success()
+
+    except Exception as exc:
+        logging.exception("Fehler beim Kopieren auf microSD: %s", exc)
+        if mounted_by_us or os.path.ismount(mount_path):
+            unmount_sd(mount_path)
+        stop_busy_blink()
+        signal_warning()
+    finally:
+        with copy_lock:
+            copy_in_progress = False
+
+
+def abort_and_eject() -> None:
+    logging.info("Sonderfunktion: Abbrechen & microSD sicher auswerfen.")
+    abort_event.set()
+    time.sleep(0.3)
+    dev_path, existing_mount = find_usb_partition()
+    if existing_mount:
+        unmount_sd(existing_mount)
+    if os.path.ismount(MOUNT_POINT):
+        unmount_sd(MOUNT_POINT)
+    stop_busy_blink()
+    signal_eject()
+
+
+# ------------------------------------------------------------------------------
+# Zentrale Tasten-Zuordnung (Einfachklick / Doppelklick / 1s Halten)
+# ------------------------------------------------------------------------------
 def handle_action(slot: int, label: str, trigger_type: str) -> None:
+    # K6 Halten hat immer Vorrang (Abbrechen & Auswerfen)
+    if trigger_type == "hold" and slot == 6:
+        threading.Thread(target=abort_and_eject, daemon=True).start()
+        return
+
     signal_ack()
+
     if trigger_type == "single":
-        logging.info("Taste %d (%s) Einfachklick -> Playlist %d", slot, label, slot)
+        pl_slot = slot
+        logging.info("Taste %d (%s) Einfachklick -> Playlist %d", slot, label, pl_slot)
+        pl_name, tracks = get_playlist_tracks_by_slot(pl_slot)
+        if not pl_name:
+            logging.warning("Keine Playlist fuer Slot %d gefunden.", pl_slot)
+            signal_warning()
+            return
+        threading.Thread(target=copy_tracks_to_sd, args=(pl_name, tracks), daemon=True).start()
+
     elif trigger_type == "double":
-        logging.info("Taste %d (%s) Doppelklick  -> Playlist %d", slot, label, slot + 6)
+        pl_slot = slot + 6
+        logging.info("Taste %d (%s) Doppelklick -> Playlist %d", slot, label, pl_slot)
+        pl_name, tracks = get_playlist_tracks_by_slot(pl_slot)
+        if not pl_name:
+            logging.warning("Keine Playlist fuer Slot %d gefunden.", pl_slot)
+            signal_warning()
+            return
+        threading.Thread(target=copy_tracks_to_sd, args=(pl_name, tracks), daemon=True).start()
+
     elif trigger_type == "hold":
-        logging.info("Taste %d (%s) Halten (1s)  -> Sonderfunktion %d", slot, label, slot)
+        if slot == 1:
+            logging.info("Taste 1 Halten -> Zufallsmix (%d Titel)", MAX_RANDOM_TRACKS)
+            all_mp3 = collect_all_mp3s()
+            random.shuffle(all_mp3)
+            threading.Thread(
+                target=copy_tracks_to_sd,
+                args=("Zufallsmix", all_mp3[:MAX_RANDOM_TRACKS]),
+                daemon=True,
+            ).start()
+        elif slot == 2:
+            logging.info("Taste 2 Halten -> Neueste %d Titel", MAX_RANDOM_TRACKS)
+            all_mp3 = collect_all_mp3s()
+            all_mp3.sort(key=lambda p: os.path.getmtime(p), reverse=True)
+            threading.Thread(
+                target=copy_tracks_to_sd,
+                args=("Neueste Titel", all_mp3[:MAX_RANDOM_TRACKS]),
+                daemon=True,
+            ).start()
+        elif slot == 3:
+            logging.info("Taste 3 Halten -> Navidrome-Favoriten")
+            favs = get_starred_tracks()
+            threading.Thread(target=copy_tracks_to_sd, args=("Favoriten", favs), daemon=True).start()
+        elif slot == 4:
+            dev_path, _mp = find_usb_partition()
+            if dev_path:
+                logging.info("SD-Check OK: USB-microSD erkannt (%s)", dev_path)
+                signal_success()
+            else:
+                logging.warning("SD-Check: Keine USB-microSD eingesteckt.")
+                signal_warning()
+        elif slot == 5:
+            ok = os.path.isdir(MUSIC_DIR) and os.path.isfile(NAVIDROME_DB_FILE)
+            logging.info("Systemcheck: MUSIC_DIR & Navidrome-DB -> %s", "OK" if ok else "FEHLER")
+            if ok:
+                signal_success()
+            else:
+                signal_warning()
 
 
 class MultiClickButton:
@@ -624,6 +1004,8 @@ class MultiClickButton:
 
 def shutdown_handler(signum, _frame) -> None:
     logging.info("Beende Hardware-Steuerung (Signal %s)...", signum)
+    abort_event.set()
+    stop_busy_blink()
     piezo.off()
     status_led.off()
     sys.exit(0)
