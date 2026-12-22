@@ -16,14 +16,14 @@ Diese Anleitung beschreibt alle benötigten Bauteile (inkl. Einkaufsliste), die 
 | :--- | :--- | :---: | :--- |
 | **Raspberry Pi** | **Pi 3B, Pi 3B+ oder Pi 4** (mind. 1 GB RAM) | 1× | Pi Zero 2 W (512 MB RAM) nur für Testbetrieb (siehe [FAQ.md](FAQ.md)) [t1p.de/tmrf0](https://t1p.de/tmrf0) |
 | **Netzteil** | **5 V / mind. 2,5 A** (stabilisiertes Markennetzteil) | 1× | Verhindert Unterspannung & WLAN-Abbrüche [t1p.de/277cm](https://t1p.de/277cm) |
-| **Kühlsatz** | **3-teilig mit 3M-Klebefolie** | 1× | Passive Kühlung [t1p.de/277cm](https://t1p.de/pwq2n) |
+| **Kühlsatz** | **3-teilig mit 3M-Klebefolie** | 1× | Passive Kühlung [t1p.de/pwq2n](https://t1p.de/pwq2n) |
 | **System-microSD** | Marken-microSD (Class 10 / A1 oder A2) | 1× | Kinder-Pi: 32–64 GB · **Admin-Pi: 4- bis 5-fach grösser (z. B. 128–256 GB)** [t1p.de/1dd4l](https://t1p.de/1dd4l) |
 | **Berührungsschutzgehäuse** | Passendes Raspberry-Pi-Gehäuse mit GPIO-Zugang | 1× | Schützt die Platine im Kinderzimmer [t1p.de/hj58u](https://t1p.de/hj58u) |
 | **6-Bit-Button-Leiste** | 6-Tasten-Platine mit **7 Anschlüssen** (`GND` + `K1`–`K6`) | 1× | [t1p.de/43qgv](https://t1p.de/43qgv) |
 | **Aktives Piezo-Modul** | **3-Pin-Summer-Modul** (`VCC`, `I/O`, `GND`), 3,3-V-tauglich | 1× | Akustische Rückmeldung (Tastendruck, Status, Warnung) [t1p.de/t5k26](https://t1p.de/t5k26) |
 | **Status-LED (grün)** | LED 5 mm (grün) + **330 Ω Vorwiderstand** (¼ W) | je 1× | Farbcode 4-Ring: Orange – Orange – Braun – Gold |
 | **Kabel & Isolierung** | Dupont-Steckbrücken / Litze (0,14–0,25 mm²), Schrumpfschlauch | Set | Alle freien Lötstellen sauber isolieren |
-| **Offline-Kopfhörer** | Bluetooth-Kopfhörer mit **microSD-Kartenslot** | 1× pro Kind | Bildschirmfreies Hören ohne Handy & WLAN [t1p.de/plwd8](https://t1p.de/plwd8) (Kopfhörer) [t1p.de/do4yj](https://t1p.de/do4yj ) (Musikbox) |
+| **Offline-Kopfhörer** | Bluetooth-Kopfhörer mit **microSD-Kartenslot** | 1× pro Kind | Bildschirmfreies Hören ohne Handy & WLAN [t1p.de/plwd8](https://t1p.de/plwd8) (Kopfhörer) [t1p.de/do4yj](https://t1p.de/do4yj) (Musikbox) |
 | **Kinder-microSD-Karte** | 32 GB microSD-Karte (FAT32) | 1× pro Kind | Steckt direkt im Offline-Kopfhörer [t1p.de/1dd4l](https://t1p.de/1dd4l) |
 | **Kartenleser & Kabel** | USB-C-microSD-Kartenleser + USB-A-auf-USB-C-Kabel | 1× | Zum Kopieren der MP3-Playlisten am Pi [t1p.de/vfetz](https://t1p.de/vfetz) (Kartenleser) [t1p.de/0ycpl](https://t1p.de/0ycpl) (USB-Kabel) |
 
