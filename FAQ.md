@@ -1,26 +1,44 @@
 # Häufige Fragen & Praxistipps (FAQ) – X-Playlist for Kids
 
-[← Zurück zur Übersicht (README.md)](README.md) · [Hardware- & Lötanleitung (HARDWARE.md)](HARDWARE.md)
+[← Zurück zur Übersicht (README.md)](README.md) · [Hardware & Löten (HARDWARE.md)](HARDWARE.md) · [Entwickler-Doku (DEVELOPER.md)](DEVELOPER.md)
 
-Hier findest du bewährte Tricks aus der Praxis, Erklärungen für Kinder und Eltern sowie Lösungen für typische Stolperfallen rund um **Soulseek (`slskd`)**, **Navidrome**, **Syncthing** und den **Raspberry Pi**.
+Hier findest du bewährte Tricks aus der Praxis, Netzwerkgrundlagen (Port-Forwarding & VPN), Erklärungen für Kinder und Eltern sowie Lösungen für typische Stolperfallen rund um **Soulseek (`slskd`)**, **Navidrome**, **Syncthing** und den **Raspberry Pi**.
 
 ---
 
 ## Inhaltsverzeichnis
 
-1. [Warum liefert Soulseek bei manchen Weltstars «0 Treffer»? (Der Such-Trick)](#1-warum-liefert-soulseek-bei-manchen-weltstars-0-treffer-der-such-trick)
-2. [Was sind eigentlich «Peers»? (Einfach erklärt)](#2-was-sind-eigentlich-peers-einfach-erklärt)
-3. [Welche Hardware brauche ich wirklich? (Pi Zero 2 W vs. Pi 3/4)](#3-welche-hardware-brauche-ich-wirklich-pi-zero-2-w-vs-pi-34)
-4. [Warum bricht das WLAN bei Downloads ab (`No route to host`)?](#4-warum-bricht-das-wlan-bei-downloads-ab-no-route-to-host)
-5. [Wie funktioniert die Jahres-Zeitkapsel beim Backup?](#5-wie-funktioniert-die-jahres-zeitkapsel-beim-backup)
-6. [Wie schütze ich die Musiksammlung vor versehentlichem Löschen?](#6-wie-schütze-ich-die-musiksammlung-vor-versehentlichem-löschen)
-7. [Warum sind alle Pfade in der `.env` vollständig ausgeschrieben?](#7-warum-sind-alle-pfade-in-der-env-vollständig-ausgeschrieben)
-8. [Wie kommen die Lieder auf die Offline-Kopfhörer?](#8-wie-kommen-die-lieder-auf-die-offline-kopfhörer)
-9. [Was tun, wenn ein bestimmtes Album gar nicht auffindbar ist?](#9-was-tun-wenn-ein-bestimmtes-album-gar-nicht-auffindbar-ist)
+1. [Wie starte ich slskd, Navidrome und Syncthing im Browser?](#1-wie-starte-ich-slskd-navidrome-und-syncthing-im-browser)
+2. [Warum liefert Soulseek bei manchen Weltstars «0 Treffer»? (Der Such-Trick)](#2-warum-liefert-soulseek-bei-manchen-weltstars-0-treffer-der-such-trick)
+3. [Was sind eigentlich «Peers»? (Einfach erklärt)](#3-was-sind-eigentlich-peers-einfach-erklärt)
+4. [Download-Ordner als Upload-Share und der slskd-MOD](#4-download-ordner-als-upload-share-und-der-slskd-mod)
+5. [Router Port-Forwarding, fortlaufende Ports und Test mit canyouseeme.org](#5-router-port-forwarding-fortlaufende-ports-und-test-mit-canyouseemeorg)
+6. [Wie greifen Kinder von unterwegs per VPN auf ihre Musik zu?](#6-wie-greifen-kinder-von-unterwegs-per-vpn-auf-ihre-musik-zu)
+7. [Werden Nicht-MP3-Dateien automatisch in MP3 umgewandelt?](#7-werden-nicht-mp3-dateien-automatisch-in-mp3-umgewandelt)
+8. [Pi Zero 2 W vs. Pi 3/4 und 1-GB-Swapfile für den Testbetrieb](#8-pi-zero-2-w-vs-pi-34-und-1-gb-swapfile-für-den-testbetrieb)
+9. [Warum bricht das WLAN bei Downloads ab (No route to host)?](#9-warum-bricht-das-wlan-bei-downloads-ab-no-route-to-host)
+10. [Wie funktioniert die Jahres-Zeitkapsel beim Backup?](#10-wie-funktioniert-die-jahres-zeitkapsel-beim-backup)
+11. [Wie schütze ich die Musiksammlung vor versehentlichem Löschen?](#11-wie-schütze-ich-die-musiksammlung-vor-versehentlichem-löschen)
+12. [Wie kommen die Lieder auf die Offline-Kopfhörer?](#12-wie-kommen-die-lieder-auf-die-offline-kopfhörer)
+13. [Was tun, wenn ein bestimmtes Album gar nicht auffindbar ist?](#13-was-tun-wenn-ein-bestimmtes-album-gar-nicht-auffindbar-ist)
 
 ---
 
-## 1. Warum liefert Soulseek bei manchen Weltstars «0 Treffer»? (Der Such-Trick)
+## 1. Wie starte ich slskd, Navidrome und Syncthing im Browser?
+
+Die Raspberry Pis laufen komplett ohne Monitor und Tastatur. Alle drei Dienste werden bequem über jeden Browser (PC, Laptop, Tablet oder Smartphone) im Heimnetz aufgerufen – ersetze `<PI-IP>` durch die fixe IP-Adresse des jeweiligen Pi (z. B. `192.168.1.51`):
+
+| Dienst | Browser-Adresse | Login & Aufgabe |
+| :--- | :--- | :--- |
+| **`slskd` (Soulseek)** | `http://<PI-IP>:5030` | Login gemäss `.env` (`SLSKD_WEB_USER` / `SLSKD_WEB_PASS`) · Wunschmusik suchen & laden |
+| **`Navidrome`** | `http://<PI-IP>:4533` | Beim ersten Aufruf eigenen Benutzer anlegen · Musik hören & Playlisten pflegen |
+| **`Syncthing`** | `http://<PI-IP>:8384` | Lokale Ordner-Synchronisation zwischen Admin-Pi und Kinder-Pis einrichten |
+
+**Tipp:** Lege für jedes Kind auf dem Familien-PC oder Laptop direkte Lesezeichen auf `slskd` und `Navidrome` seines eigenen Pi an.
+
+---
+
+## 2. Warum liefert Soulseek bei manchen Weltstars «0 Treffer»? (Der Such-Trick)
 
 Beim Praxistest mit 50 Wunschkünstlern fiel sofort auf: Selbst kleinere Künstler und lokale Bands aus dem deutschsprachigen Raum liefern dutzende bis hunderte Treffer – doch ausgerechnet bei einigen globalen Megastars (z. B. **Lady Gaga**, **Beyoncé**, **Adele** oder **Rihanna**) zeigt `slskd` exakt **0 Ergebnisse**.
 
@@ -39,7 +57,7 @@ Beim Praxistest mit 50 Wunschkünstlern fiel sofort auf: Selbst kleinere Künstl
 
 ---
 
-## 2. Was sind eigentlich «Peers»? (Einfach erklärt)
+## 3. Was sind eigentlich «Peers»? (Einfach erklärt)
 
 Bei Diensten wie Spotify liegt alle Musik auf riesigen zentralen Firmen-Servern. **Soulseek (`slskd`)** funktioniert anders: Es gibt keinen zentralen Musikserver, sondern ein direktes Tauschnetzwerk von Musik-Fans auf der ganzen Welt.
 
@@ -49,26 +67,108 @@ Bei Diensten wie Spotify liegt alle Musik auf riesigen zentralen Firmen-Servern.
 
 ---
 
-## 3. Welche Hardware brauche ich wirklich? (Pi Zero 2 W vs. Pi 3/4)
+## 4. Download-Ordner als Upload-Share und der slskd-MOD
 
-Unsere Praxistests haben gezeigt: Der komplette Stack aus **`slskd` + `Navidrome` + `Syncthing`** läuft zwar theoretisch auch auf einem **Raspberry Pi Zero 2 W (512 MB RAM)**, bewegt sich dort aber dauerhaft im Swap-Grenzbereich und reagiert bei gleichzeitigen Downloads und Syncthing-Abgleichen spürbar träge.
+Soulseek lebt vom gegenseitigen Geben und Nehmen: Wer selbst gar nichts freigibt, wird von vielen Peers automatisch in der Warteschlange nach hinten gestellt oder blockiert.
+
+**Deshalb konfiguriert `setup.sh` den Download-Ordner (`MUSIC_DIR`) bewusst gleichzeitig als Upload-Ordner für die Welt** – unter dem neutralen Share-Namen `[Musik]/downloads`. Damit der Raspberry Pi und dein Heimnetz-Internet dabei niemals überlastet werden, erzeugt `setup.sh` automatisch eine optimierte `slskd.yml` (unser `slskd`-MOD):
+
+* **Upload-Slots begrenzt (`3`):** Maximal drei fremde Peers gleichzeitig – schützt CPU und microSD.
+* **Upload-Geschwindigkeit gedrosselt (`200 KiB/s`):** Dein Internetanschluss zu Hause bleibt für Videocalls und Surfen völlig unberührt.
+* **Tages-Traffic-Limit (`2.000 MB / Tag`):** Verhindert Dauerlast rund um die Uhr.
+* **Download-Slots begrenzt (`5`):** Schont SD-Karte und Arbeitsspeicher des Pi.
+* **Strikte Regex-Filter:** Temporäre Dateien (`.tmp`, `.part`, `.converting-*`), Syncthing-Metadaten (`.stfolder`, `.stignore`, `.syncthing.*`), Playlisten (`.m3u`) und Datenbanken (`.db`) werden automatisch vom Teilen ausgeschlossen – nach draussen gehen ausschliesslich fertige Musikdateien.
+
+Alle Grenzwerte lassen sich bei Bedarf zentral in deiner `.env` anpassen.
+
+---
+
+## 5. Router Port-Forwarding, fortlaufende Ports und Test mit canyouseeme.org
+
+Damit `slskd` zuverlässig und ohne Abbrüche laden kann, muss jeder Raspberry Pi von aussen über seinen eigenen **P2P-Port** erreichbar sein.
+
+### Fortlaufende Ports bei mehreren Pis im gleichen Haushalt
+
+Wenn mehrere Pis im selben Heimnetz laufen, darf jeder Port nur **einmal** weitergeleitet werden. Vergib deshalb pro Pi einen **fortlaufenden `SLSKD_LISTEN_PORT`** in der `.env` und leite ihn im Router **1:1 (TCP und UDP)** auf die **fixe IP-Adresse** (DHCP-Reservierung) des jeweiligen Pi weiter:
+
+| Knoten | Empfohlener `SLSKD_LISTEN_PORT` | Router Port-Forwarding (extern → intern) |
+| :--- | :---: | :--- |
+| **`pi-admin1`** | `50301` | Port `50301` (TCP/UDP) → fixe IP von `pi-admin1` auf Port `50301` |
+| **`pi-kind1`** | `50302` | Port `50302` (TCP/UDP) → fixe IP von `pi-kind1` auf Port `50302` |
+| **`pi-kind2`** | `50303` | Port `50303` (TCP/UDP) → fixe IP von `pi-kind2` auf Port `50303` |
+| **`pi-kind3`** | `50304` | Port `50304` (TCP/UDP) → fixe IP von `pi-kind3` auf Port `50304` |
+
+*(Hinweis: Jeder Pi benötigt zusätzlich einen eigenen Soulseek-Benutzernamen in seiner `.env`, damit sich die Knoten im Soulseek-Netzwerk nicht gegenseitig abmelden.)*
+
+### Erreichbarkeit prüfen mit `canyouseeme.org`
+
+1. Stelle sicher, dass `slskd` auf dem jeweiligen Pi läuft.
+2. Öffne im Browser **[canyouseeme.org](https://canyouseeme.org/)** (oder einen anderen Port-Checker).
+3. Trage deinen weitergeleiteten Port (z. B. `50302`) ein und klicke auf **Check Port**.
+4. **Ergebnis «Success»:** Port-Forwarding funktioniert perfekt. **Ergebnis «Error»:** Prüfe im Router, ob TCP **und** UDP auf die korrekte fixe IP zeigen und ob dein Internetanbieter evtl. DS-Lite / CGNAT nutzt.
+
+---
+
+## 6. Wie greifen Kinder von unterwegs per VPN auf ihre Musik zu?
+
+Ob im Ferienlager, bei den Grosseltern oder im Zug: Über ein **heimisches VPN** (z. B. **WireGuard** direkt auf dem eigenen Router wie GL.iNet, FRITZ!Box oder pfSense/OPNsense) können Kinder und Eltern von unterwegs sicher mit Smartphone oder Laptop auf den eigenen Musik-Pool zugreifen – ganz ohne Navidrome ungeschützt ins Internet zu stellen.
+
+**So funktioniert es:**
+1. VPN-Verbindung (z. B. WireGuard-App) auf dem Smartphone oder Laptop einschalten.
+2. Im Browser (oder einer Subsonic-kompatiblen Musik-App) einfach die gewohnte lokale Adresse `http://<PI-IP>:4533` öffnen.
+3. Dank fixer IP-Adresse per DHCP-Reservierung im Router funktioniert der Zugriff jederzeit zuverlässig – die gesamte eigene Musikbibliothek und alle Playlisten sind weltweit abrufbar.
+
+---
+
+## 7. Werden Nicht-MP3-Dateien automatisch in MP3 umgewandelt?
+
+**Ja.** Über Soulseek landen immer wieder Titel in Formaten wie **FLAC**, **M4A**, **OGG**, **WAV**, **OPUS**, **WMA** oder **AAC** im Download-Ordner. Einfache microSD-Kopfhörer spielen jedoch oft nur reine **MP3-Dateien** zuverlässig ab.
+
+`setup.sh` richtet deshalb automatisch den Hintergrunddienst **`playlist4kids-mp3-converter.timer`** ein (`ENABLE_MP3_CONVERTER=true`):
+* Prüft alle **5 Minuten** den Musikordner (`MUSIC_DIR`).
+* Verarbeitet nur Dateien, die mindestens 2 Minuten alt sind, und ignoriert `.syncthing.*`-, `.tmp`- und `.part`-Dateien – **aktive Downloads und Syncthing werden niemals gestört**.
+* Wandelt Fremdformate per `ffmpeg` in hochwertige **320-kbps-MP3-Dateien** um (inkl. Erhalt aller ID3-Metadaten wie Titel, Künstler und Album).
+* Löscht die Originaldatei erst, nachdem die neue MP3 fehlerfrei geschrieben wurde.
+
+---
+
+## 8. Pi Zero 2 W vs. Pi 3/4 und 1-GB-Swapfile für den Testbetrieb
+
+Unsere Praxistests haben gezeigt: Der komplette Stack aus **`slskd` + `Navidrome` + `Syncthing`** läuft zwar auf einem **Raspberry Pi Zero 2 W (512 MB RAM)**, bewegt sich dort aber dauerhaft an der Speichergrenze.
 
 ![Ressourcen-Check: Mindestens 1 GB RAM, 2,5-A-Netzteil und deaktivierter WLAN-Powersave](images/ressourcen-check.jpg)
 
 **Empfehlung für den stabilen Familien-Alltag:**
 * **Arbeitsspeicher:** Mindestens **1 GB RAM** (z. B. **Raspberry Pi 3B, 3B+ oder Pi 4**).
-* **Stromversorgung:** Ein echtes, stabilisiertes **5 V / mind. 2,5 A Netzteil** (keine schwachen Handy-Ladegeräte – Unterspannung führt zu plötzlichen Neustarts und defekten SD-Karten).
-* **Speicherkarte:** Eine zuverlässige Marken-microSD (Class 10 / A1 oder A2, 32 GB bis 128 GB).
+* **Stromversorgung:** Ein echtes, stabilisiertes **5 V / mind. 2,5 A Netzteil** (keine schwachen Handy-Ladegeräte).
+* **Speicherkarte:** Marken-microSD (Class 10 / A1 oder A2); beim **Admin-Pi** die **4- bis 5-fache Kapazität** gegenüber den Kinder-Pis einplanen, da dort die MP3-Sammlungen aller Kinder zusammenlaufen.
+
+### Optional: 1-GB-Swapfile für den Testbetrieb auf einem Pi Zero 2 W
+
+Wenn du das System testhalber auf einem **Pi Zero 2 W (512 MB RAM)** betreibst, verhindert ein 1-GB-Swapfile Abstürze bei parallelen Downloads (`setup.sh` greift bewusst nicht automatisch in den Swap ein, um microSD-Karten nicht ungefragt zu belasten).
+
+**INSTALLATION / EINRICHTUNG (1-GB-Swapfile dauerhaft anlegen):**
+```bash
+sudo fallocate -l 1G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile && echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+```
+*Prüfen mit:* `free -h && swapon --show`
 
 ---
 
-## 4. Warum bricht das WLAN bei Downloads ab (`No route to host`)?
+> **ACHTUNG – DEINSTALLATION / RÜCKBAU:** Der folgende Befehl **deaktiviert und löscht** das 1-GB-Swapfile wieder vollständig und entfernt den Eintrag aus `/etc/fstab`:
+```bash
+sudo swapoff /swapfile && sudo sed -i '\|/swapfile none swap sw 0 0|d' /etc/fstab && sudo rm -f /swapfile
+```
+
+---
+
+## 9. Warum bricht das WLAN bei Downloads ab (No route to host)?
 
 Auf aktuellen Raspberry-Pi-OS-Systemen schaltet der NetworkManager das WLAN-Modul gerne in einen Energiesparmodus. Sobald `slskd` oder `Syncthing` viele gleichzeitige Verbindungen aufbauen, «schläft» der WLAN-Chip weg – der Pi ist im Netz nicht mehr erreichbar (`No route to host`) und Downloads brechen ab.
 
-**Die dauerhafte Lösung:** WLAN-Powersave über NetworkManager fest abschalten (`wifi.powersave = 2`). Das `setup.sh`-Skript übernimmt dies automatisch.
+**Die dauerhafte Lösung:** WLAN-Powersave über NetworkManager fest abschalten (`wifi.powersave = 2`). Das `setup.sh`-Skript übernimmt dies automatisch (`ENABLE_WIFI_POWERSAVE_FIX=true`).
 
-**Manuelle Einrichtung (WLAN-Powersave dauerhaft deaktivieren):**
+**Manuelle INSTALLATION / EINRICHTUNG (WLAN-Powersave dauerhaft deaktivieren):**
 ```bash
 printf '[connection]\nwifi.powersave = 2\n' | sudo tee /etc/NetworkManager/conf.d/99-wifi-powersave-off.conf && sudo systemctl restart NetworkManager
 ```
@@ -82,7 +182,7 @@ sudo rm -f /etc/NetworkManager/conf.d/99-wifi-powersave-off.conf && sudo systemc
 
 ---
 
-## 5. Wie funktioniert die Jahres-Zeitkapsel beim Backup?
+## 10. Wie funktioniert die Jahres-Zeitkapsel beim Backup?
 
 Viele Backup-Skripte erzeugen täglich Dateien mit vollem Datum und Uhrzeit (`2026-12-21_03-00_playlist.m3u`). Nach wenigen Jahren liegen tausende unübersichtliche Dateien im Ordner. Umgekehrt löschen viele Cloud-Anbieter alte Dateiversionen in ihrer Cloud-Historie bereits nach 30 bis 180 Tagen – für einen Rückblick über 10 oder 20 Jahre reicht die Cloud-Historie allein also nicht aus.
 
@@ -90,7 +190,7 @@ Viele Backup-Skripte erzeugen täglich Dateien mit vollem Datum und Uhrzeit (`20
 
 ![Synchronisation und Langzeit-Archiv mit Jahres-Zeitkapsel](images/sync-und-cloud-sicherung.jpg)
 
-* **Saubere Trennung:** Musikdateien und Playlisten liegen in getrennten Ordnern (`/soulseek/namekindX/` und `/soulseek/namekindX-playlist/`).
+* **Saubere Trennung:** Musikdateien (`MUSIC_DIR`) und Playlisten (`PLAYLIST_DIR`) liegen in getrennten Ordnern.
 * **Playlisten mit Jahreszahl (`Playlistname-JJJJ.m3u`):** Das nächtliche Export-Skript hängt ausschliesslich die vierstellige Jahreszahl an – kein Monat, kein Tag, keine Uhrzeit:
   ```text
   My-Fav-List-2026.m3u
@@ -103,38 +203,28 @@ Viele Backup-Skripte erzeugen täglich Dateien mit vollem Datum und Uhrzeit (`20
 
 ---
 
-## 6. Wie schütze ich die Musiksammlung vor versehentlichem Löschen?
+## 11. Wie schütze ich die Musiksammlung vor versehentlichem Löschen?
 
-Über den Parameter `ALLOW_CHILD_DELETE` in der jeweiligen `.env`-Datei lässt sich pro Kinder-Node steuern, wie streng die Sammlung geschützt wird:
+Kinder suchen ihre Musik über `slskd` selbst und erstellen eigene Playlisten in `Navidrome`. Über den Parameter `ALLOW_CHILD_DELETE` in der `.env` lässt sich pro Kinder-Node steuern, wie streng die Sammlung vor versehentlichem Löschen geschützt wird:
 
-* `ALLOW_CHILD_DELETE=false` → **Schutz aktiv (Standard für jüngere Kinder):** Versehentliches Entfernen von Songs oder Ordnern wird verhindert.
+* `ALLOW_CHILD_DELETE=false` → **Schutz aktiv (Standard für jüngere Kinder):** Nur der Admin darf Songs endgültig entfernen (in Syncthing auf dem Kinder-Pi entsprechend konfigurieren).
 * `ALLOW_CHILD_DELETE=true` → **Freigegeben (für ältere Kinder/Jugendliche):** Das Kind darf seine eigene Musiksammlung selbst aufräumen.
 
-Zusätzlich bleiben gelöschte Dateien im Notfall über den Admin-Pi und die Cloud-Historie wiederherstellbar.
+Zusätzlich landen alle MP3-Sammlungen der Kinder physisch auf dem grösser dimensionierten **Admin-Pi** sowie in der Cloud-Historie.
 
 ---
 
-## 7. Warum sind alle Pfade in der `.env` vollständig ausgeschrieben?
-
-In der Master-Konfiguration (`.env`) verzichten wir bewusst auf verschachtelte Variablen wie `/Pfad/$PARAM1/$PARAM2/`.
-
-**Der Grund:** Verschachtelte Parameter sind zwar kurz, aber extrem fehleranfällig (ein einzelner fehlender Schrägstrich oder ein Tippfehler legt gleich mehrere Dienste lahm) und beim späteren Nachlesen schwer zu durchschauen. Deshalb gilt im gesamten Projekt eine einfache Regel: **Ein Eintrag = ein vollständiger, direkt lesbarer Wert.** So bleibt jede `.env`-Datei auch nach Jahren auf den ersten Blick verständlich.
-
----
-
-## 8. Wie kommen die Lieder auf die Offline-Kopfhörer?
+## 12. Wie kommen die Lieder auf die Offline-Kopfhörer?
 
 Offline-Bluetooth-Kopfhörer mit eingebautem **microSD-Kartenslot** machen Musik komplett unabhängig von Smartphone, WLAN und Bildschirm:
 
 1. Kinder-microSD-Karte per USB-Kartenleser an den Pi (oder PC) stecken.
-2. Die gewünschten Ordner oder Playlisten als **MP3-Dateien** auf die Karte kopieren.
+2. Die gewünschten Ordner oder Playlisten auf die Karte kopieren (dank automatischem MP3-Konverter liegen bereits alle Titel als kompatible MP3-Dateien vor).
 3. Karte sicher auswerfen, direkt in den Slot am Kopfhörer stecken und einschalten – fertig.
-
-**Tipp zu Dateiformaten:** Viele einfache microSD-Kopfhörer spielen zuverlässig **MP3**, haben aber Mühe mit verlustfreien Formaten wie `FLAC` oder `M4A`. Beim Laden über `slskd` für Kinder-Kopfhörer deshalb bevorzugt direkt nach **MP3** greifen.
 
 ---
 
-## 9. Was tun, wenn ein bestimmtes Album gar nicht auffindbar ist?
+## 13. Was tun, wenn ein bestimmtes Album gar nicht auffindbar ist?
 
 Falls ein gewünschtes Album trotz Songtitel-Such-Trick und abendlicher Suche nicht über Peers auftaucht, gibt es zwei stressfreie und abofreie Alternativen:
 
