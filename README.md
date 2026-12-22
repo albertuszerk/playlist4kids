@@ -2,7 +2,7 @@
 
 # X-Playlist for Kids – Die bildschirmfreie Kinder-Musikbox
 
-Bildschirmfreies Multi-Pi-Musiksystem für Familien – mit **slskd**, **Navidrome**, **Syncthing**, Löschschutz, microSD-Kopfhörern und Langzeit-Backup.
+Bildschirmfreies Multi-Pi-Musiksystem für Familien – mit **slskd**, **Navidrome**, **Syncthing**, automatischem MP3-Konverter, Löschschutz, microSD-Kopfhörern und Langzeit-Backup.
 
 ---
 
@@ -22,11 +22,11 @@ Kinder wollen ihre Lieblingslieder und Playlisten hören – doch im Alltag land
 
 ## Systemarchitektur (Multi-Pi-Verbund)
 
-Das System besteht aus einem **Admin-Pi** und bis zu drei unabhängigen **Kinder-Pis**, die ihre Musikordner lokal über **Syncthing** abgleichen. Auf **allen** Knoten laufen die drei Core-Dienste **`slskd`**, **`Navidrome`** und **`Syncthing`** – so können die Kinder ihre Lieblingsmusik und Playlisten komplett eigenständig verwalten, während über `.env` gezielt gesteuert wird, ob nur der Admin löschen darf:
+Das System besteht aus einem **Admin-Pi** und bis zu drei unabhängigen **Kinder-Pis**, die ihre Musikordner lokal über **Syncthing** abgleichen. Auf **allen** Knoten laufen die Core-Dienste **`slskd`**, **`Navidrome`** und **`Syncthing`** – so können die Kinder ihre Lieblingsmusik und Playlisten komplett eigenständig verwalten, während über `.env` gezielt gesteuert wird, ob nur der Admin löschen darf:
 
-| Knoten | Rolle | Aufgaben |
+| Knoten | Rolle | Speicher & Aufgaben |
 | :--- | :--- | :--- |
-| **`pi-admin1`** | Verwaltung & Zentrale | Zentrale Übersicht, Backup-Master, volle Löschrechte für alle Kinder-Ordner, eigenes `slskd` & `Navidrome` |
+| **`pi-admin1`** | Verwaltung & Zentrale | **4- bis 5-fache microSD-Kapazität** gegenüber den Kinder-Pis (nimmt physisch die MP3-Sammlungen aller Kinder als Master-Archiv auf), volle Löschrechte, eigenes `slskd` & `Navidrome`, optional ebenfalls mit Tastenleiste, Piezo & LED (z. B. für Tests und Demos) |
 | **`pi-kind1`** | Kinder-Node 1 | Eigenes `slskd` (selbst Musik suchen) & `Navidrome` (eigene Playlisten erstellen), 6-Tasten-Steuerung, microSD-Export |
 | **`pi-kind2`** | Kinder-Node 2 | Eigenes `slskd` (selbst Musik suchen) & `Navidrome` (eigene Playlisten erstellen), 6-Tasten-Steuerung, microSD-Export |
 | **`pi-kind3`** | Kinder-Node 3 | Eigenes `slskd` (selbst Musik suchen) & `Navidrome` (eigene Playlisten erstellen), 6-Tasten-Steuerung, microSD-Export |
@@ -39,7 +39,7 @@ Das System besteht aus einem **Admin-Pi** und bis zu drei unabhängigen **Kinder
 
 ### 1. Musik selbst finden mit `slskd` (Soulseek)
 
-Die Kinder (oder Eltern) suchen neue Wunschmusik direkt über die Weboberfläche von `slskd` im Peer-to-Peer-Netzwerk – die geladenen Titel landen automatisch im eigenen Kinderordner.
+Die Kinder (oder Eltern) suchen neue Wunschmusik direkt über die Weboberfläche von `slskd` im Peer-to-Peer-Netzwerk – die geladenen Titel landen automatisch im eigenen Kinderordner. Fremdformate wie FLAC, M4A oder OGG werden im Hintergrund automatisch in kopfhörertaugliche **320-kbps-MP3-Dateien** umgewandelt.
 
 ![Musikbeschaffung über den Soulseek-MP3-Pool](images/soulseek-mp3-pool.jpg)
 
@@ -57,19 +57,19 @@ Für unterwegs oder ruhige Momente werden die gewünschten Songs am Pi auf eine 
 
 ### 4. Hardware & DIY-Aufbau
 
-Jeder Kinder-Node läuft auf einem **Raspberry Pi (mind. 1 GB RAM, empfohlen Pi 3B / 3B+ / 4)** mit stabilem **5 V / 2,5 A Netzteil**, einer **6-Bit-Button-Leiste (7 Kabel)**, einem **aktiven 3-Pin-Piezo-Modul** und einer **grünen Status-LED (mit 330 Ω Vorwiderstand)**.
+Jeder Kinder-Node (und auf Wunsch auch der Admin-Pi) läuft auf einem **Raspberry Pi (mind. 1 GB RAM, empfohlen Pi 3B / 3B+ / 4)** mit stabilem **5 V / 2,5 A Netzteil**, einer **6-Bit-Button-Leiste (7 Kabel)**, einem **aktiven 3-Pin-Piezo-Modul** und einer **grünen Status-LED (mit 330 Ω Vorwiderstand)**.
 
 ![DIY-Aufbau der vier Kinder-Musikboxen in der Werkstatt](images/diy-musikbox1.jpg)
 
-> Alle exakten SVG-Lötschemen, die geprüfte GPIO-Pinbelegung und die Stückliste findest du in der **[Hardware- & Lötanleitung (HARDWARE.md)](HARDWARE.md)**.
+> Alle exakten SVG-Lötschemen, die geprüfte GPIO-Pinbelegung und die Einkaufsliste findest du in der **[Hardware- & Lötanleitung (HARDWARE.md)](HARDWARE.md)**.
 
 ---
 
 ## Konfiguration, Kindersicherheit & Langzeit-Archiv
 
-* **Flache Master-Konfiguration (`.env`):** Jeder Pi wird über eine einzige `.env`-Datei mit vollständig ausgeschriebenen Pfaden (ohne verschachtelte Parameter) sowie klar getrennten Skripten (`setup.sh` und `uninstall.sh`) eingerichtet und bei Bedarf sauber zurückgebaut.
+* **Flache Master-Konfiguration (`.env`):** Jeder Pi wird über eine einzige `.env`-Datei mit vollständig ausgeschriebenen absoluten Pfaden sowie klar getrennten Skripten (`setup.sh` und `uninstall.sh`) eingerichtet und bei Bedarf sauber zurückgebaut.
 * **Löschschutz pro Kind (`ALLOW_CHILD_DELETE`):** Kinder dürfen Musik suchen und Playlisten erstellen – über `true` oder `false` legt der Admin pro Node fest, ob Dateien auch vom Kind gelöscht werden dürfen oder ob nur der Admin löschen darf.
-* **Langzeit-Backup als Jahres-Zeitkapsel + Cloud-Historie:** Alle MP3-Dateien, Klartext-Playlisten (`.m3u`) und der Navidrome-Datenbank-Snapshot (`navidrome-backup.db`) liegen sauber getrennt unter `/soulseek/namekindX/` und `/soulseek/namekindX-playlist/` und werden in die Cloud synchronisiert. Die Playlisten tragen bewusst **nur die Jahreszahl** im Namen (z. B. `My-Fav-List-2026.m3u`, `My-Fav-List-2027.m3u`, `My-Fav-List-2028.m3u`) – innerhalb eines Jahres überschreibt der Export dieselbe Datei (tägliche Änderungen sichert die Cloud-Historie), am Jahreswechsel entsteht automatisch die nächste Zeitkapsel. So sieht das Kind auch nach 10 oder 20 Jahren auf einen Blick und unabhängig von jeder Cloud-Historie, welche Lieder in welchem Jahr seine Favoriten waren.
+* **Langzeit-Backup als Jahres-Zeitkapsel + Cloud-Historie:** Alle MP3-Dateien, Klartext-Playlisten (`.m3u`) und der Navidrome-Datenbank-Snapshot (`navidrome-backup.db`) liegen sauber getrennt in eigenen Ordnern und werden in die Cloud synchronisiert. Die Playlisten tragen bewusst **nur die Jahreszahl** im Namen (z. B. `My-Fav-List-2026.m3u`, `My-Fav-List-2027.m3u`, `My-Fav-List-2028.m3u`) – innerhalb eines Jahres überschreibt der Export dieselbe Datei (tägliche Änderungen sichert die Cloud-Historie), am Jahreswechsel entsteht automatisch die nächste Zeitkapsel. So sieht das Kind auch nach 10 oder 20 Jahren auf einen Blick und unabhängig von jeder Cloud-Historie, welche Lieder in welchem Jahr seine Favoriten waren.
 
 ![Zentrale Konfiguration über .env sowie setup.sh und uninstall.sh](images/zentrale-konfiguration.jpg)
 
@@ -79,23 +79,41 @@ Jeder Kinder-Node läuft auf einem **Raspberry Pi (mind. 1 GB RAM, empfohlen Pi 
 
 ```text
 playlist4kids/
-├── README.md          # Projektübersicht (diese Seite)
-├── HARDWARE.md        # Stückliste, GPIO-Belegung & SVG-Lötschemen
-├── FAQ.md             # Praxistipps (Soulseek-Filter, WLAN-Fix, Peers)
-├── .env.example       # Vorlage für die flache Master-Konfiguration
+├── README.md          # Projektübersicht & Schnellstart (diese Seite)
+├── HARDWARE.md        # Einkaufsliste, GPIO-Belegung & SVG-Lötschemen
+├── FAQ.md             # Praxistipps (VPN, Ports, Such-Trick, WLAN-Fix, Swap)
+├── DEVELOPER.md       # Technik-Details (3-fach-Tasten, Piezo-Töne, Konverter)
+├── .env.example       # Vorlage für die Master-Konfiguration
 ├── .gitignore         # Schützt lokale .env-Passwörter vor versehentlichem Upload
 ├── setup.sh           # Automatische Einrichtung eines Pi-Nodes
 ├── uninstall.sh       # Saubere Deinstallation / Rückbau
+├── LICENSE            # CC BY-NC-SA 4.0 Lizenz
 └── images/            # Projektgrafiken & technische SVG-Schemen
 ```
 
 ---
 
-## Schnellstart (Installation & Rückbau)
+## Schnellstart (Vorbereitung, Installation & Rückbau)
 
-### INSTALLATION (Raspberry Pi Node einrichten)
+### 1. Vorbereitung: Raspberry Pi mit dem Raspberry Pi Imager aufsetzen
 
-Die Datei `.env.example` dient als **Vorlage** und bleibt unverändert. Für den Betrieb kopierst du sie auf dem jeweiligen Raspberry Pi direkt im Projektordner nach **`.env`** und passt dort die Werte gemäss der Checkliste ganz oben in der Datei an (für `pi-admin1` oder `pi-kind1` bis `pi-kind3`):
+Bevor `setup.sh` läuft, muss das Betriebssystem sauber auf die System-microSD geschrieben werden:
+
+1. Lade den offiziellen **[Raspberry Pi Imager](https://www.raspberrypi.com/software/)** auf deinen PC/Laptop und stecke die System-microSD ein (Kinder-Pi z. B. 32–64 GB; Admin-Pi 4- bis 5-fach grösser, z. B. 128–256 GB).
+2. Wähle dein Raspberry-Pi-Modell und als Betriebssystem **Raspberry Pi OS Lite (64-Bit)** *(ohne Desktop-Oberfläche – spart RAM und sorgt für maximale Stabilität)*.
+3. Öffne vor dem Schreiben die **Einstellungen (OS Customisation)** und konfiguriere:
+   * **Hostname:** z. B. `pi-admin1`, `pi-kind1`, `pi-kind2` oder `pi-kind3`
+   * **Benutzername & Passwort:** eigenen Linux-Benutzer anlegen
+   * **WLAN & Zeitzone:** Heimnetz-WLAN sowie Zeitzone `Europe/Zurich` eintragen
+   * **Dienste:** **SSH aktivieren** (mit Passwort-Authentifizierung)
+4. Image schreiben, microSD in den Pi einlegen, einschalten und 2 Minuten warten.
+5. **Fixe IP-Adresse im Router vergeben:** Reserviere im Router per DHCP-Reservierung für jeden Pi eine dauerhafte IP-Adresse. So bleiben Browser-Lesezeichen, Port-Forwarding (`50301`–`50304`) und VPN-Zugriffe von unterwegs dauerhaft stabil.
+
+---
+
+### 2. INSTALLATION (Raspberry Pi Node einrichten)
+
+Verbinde dich per SSH mit dem Pi (`ssh <benutzer>@<PI-IP>`). Die Datei `.env.example` dient als **Vorlage** und bleibt unverändert – kopiere sie direkt im Ordner `playlist4kids` nach **`.env`** und passe sie gemäss der Checkliste ganz oben in der Datei an:
 
 1. **Repository herunterladen & in den Ordner wechseln:**
    ```bash
@@ -114,11 +132,23 @@ Die Datei `.env.example` dient als **Vorlage** und bleibt unverändert. Für den
    sudo bash setup.sh
    ```
 
-`setup.sh` liest deine `.env` automatisch ein und richtet die Core-Docker-Container (`slskd`, `Navidrome` und `Syncthing`), den dauerhaften WLAN-Powersave-Fix (`wifi.powersave = 2`), das nächtliche Zeitkapsel-Backup sowie auf Kinder-Nodes den GPIO-Hardware-Dienst ein.
+`setup.sh` richtet automatisch die Core-Docker-Container (`slskd` inkl. optimierter `slskd.yml`, `Navidrome` und `Syncthing`), den dauerhaften WLAN-Powersave-Fix (`wifi.powersave = 2`), den automatischen MP3-Konverter (`ffmpeg`, alle 5 Min.), das nächtliche Zeitkapsel-Backup sowie den GPIO-Hardware-Dienst ein.
 
 ---
 
-> **ACHTUNG – DEINSTALLATION / RÜCKBAU:** Der folgende Befehl **deinstalliert** alle Dienste, Container, den Backup-Cronjob, den WLAN-Fix und den Programmordner `/opt/playlist4kids` wieder. Deine Musik- und Playlist-Archive (`/soulseek/...`) werden dabei **nicht** gelöscht:
+### 3. Web-Oberflächen im Browser starten
+
+Nach Abschluss der Installation öffnest du alle Dienste bequem von jedem PC, Tablet oder Smartphone im Heimnetz (oder von unterwegs per VPN) direkt im Browser – ersetze `<PI-IP>` durch die fixe IP-Adresse deines Raspberry Pi:
+
+| Dienst | Browser-Adresse | Aufgabe |
+| :--- | :--- | :--- |
+| **`slskd` (Soulseek)** | `http://<PI-IP>:5030` | Neue Wunschmusik suchen & direkt in den Musikordner laden |
+| **`Navidrome`** | `http://<PI-IP>:4533` | Musikbibliothek durchstöbern & Playlisten erstellen |
+| **`Syncthing`** | `http://<PI-IP>:8384` | Ordner zwischen Admin-Pi und Kinder-Pis abgleichen |
+
+---
+
+> **ACHTUNG – DEINSTALLATION / RÜCKBAU:** Der folgende Befehl **deinstalliert** alle Dienste, Container, den MP3-Konverter, den Backup-Cronjob, den WLAN-Fix und den Programmordner `/opt/playlist4kids` wieder. Deine Musik- und Playlist-Archive (`MUSIC_DIR` und `PLAYLIST_DIR`) werden dabei **nicht** gelöscht:
 
 ```bash
 cd ~/playlist4kids && sudo bash uninstall.sh
@@ -141,8 +171,9 @@ Weitere Einblicke in Alltag, Technik und Praxistipps rund um **X-Playlist for Ki
 
 ## Weiterführende Dokumentation
 
-* **[HARDWARE.md](HARDWARE.md)** – Exakte Pinbelegung, 6-Bit-Tastenleiste, 3-Pin-Piezo, Status-LED und alle 4 SVG-Lötschemen
-* **[FAQ.md](FAQ.md)** – Soulseek-Suchfilter-Trick bei Megastars, WLAN-Powersave-Fix (`wifi.powersave = 2`), RAM-Erfahrungen, Jahres-Zeitkapsel und Peers einfach erklärt
+* **[HARDWARE.md](HARDWARE.md)** – Einkaufsliste, exakte Pinbelegung, 6-Bit-Tastenleiste, 3-Pin-Piezo, Status-LED und alle 4 SVG-Lötschemen
+* **[FAQ.md](FAQ.md)** – VPN-Zugriff, Router Port-Forwarding & `canyouseeme.org`, `slskd.yml`-MOD, MP3-Konverter, Such-Trick, WLAN-Fix und Swapfile für Pi Zero 2 W
+* **[DEVELOPER.md](DEVELOPER.md)** – Technische Architektur, 3-fach-Belegung der 6 Tasten, Piezo-Signaltöne, LED-Zustände und Skript-Interna
 
 ---
 
