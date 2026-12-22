@@ -4,6 +4,8 @@
 
 Bildschirmfreies Multi-Pi-Musiksystem für Familien – mit **slskd**, **Navidrome**, **Syncthing**, automatischem MP3-Konverter, Löschschutz, microSD-Kopfhörern und Langzeit-Backup.
 
+> **Direkt loslegen:** Du willst erst sehen, wie einfach die Einrichtung in wenigen Schritten läuft? **[→ Direkt zum Schnellstart (Vorbereitung, Installation & Rückbau)](#schnellstart-vorbereitung-installation--rückbau)**
+
 ---
 
 ## Warum dieses Projekt?
