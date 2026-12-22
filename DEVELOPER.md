@@ -84,7 +84,7 @@ Der Cronjob `/etc/cron.d/playlist4kids-backup` (Standard: täglich `03:15 Uhr`) 
 * **Share-Mapping:** `MUSIC_DIR` wird im Container als `/downloads` gemountet und gleichzeitig unter dem neutralen Alias `[Musik]/downloads` für das Soulseek-Netzwerk freigegeben.
 * **Regex-Filter:** Schliesst `\.tmp$`, `\.part$`, `\.stfolder`, `\.stignore`, `\.syncthing\.`, `\.m3u$`, `\.db$` und `\.converting-` zuverlässig vom Upload-Index aus.
 * **Ressourcen-Schutz:** Begrenzt Upload-Slots (`3`), Upload-Bandbreite (`200 KiB/s`), tägliches Upload-Volumen (`2.000 MB`) und Download-Slots (`5`).
-* **P2P-Port:** Bindet exakt `SLSKD_LISTEN_PORT` (TCP & UDP 1:1 durchgereicht), damit mehrere Pis im selben Haushalt über fortlaufende Ports (`50301`–`50304`) sauber erreichbar bleiben.
+* **P2P-Port:** Bindet exakt `SLSKD_LISTEN_PORT` (TCP & UDP 1:1 durchgereicht), damit mehrere Pis im selben Haushalt über merksichere, eindeutige Ports (`Kind 1–3: 50301–50303`; `Admin: 50309` bzw. im eigenen Haushalt `50301`) sauber erreichbar bleiben.
 
 ---
 
