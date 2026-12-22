@@ -7,6 +7,8 @@
 #   - Installiert Docker, Docker Compose, Python, Cron & optional ffmpeg / gpiozero
 #   - Deaktiviert optional den WLAN-Energiesparmodus (wifi.powersave = 2)
 #   - Erzeugt die optimierte slskd.yml (Limits, Upload-Share & Regex-Filter)
+#     * NODE_ROLE=kind:  Downloads -> /downloads,        Share -> /downloads
+#     * NODE_ROLE=admin: Downloads -> /downloads/admin,  Share -> /downloads (alle 4 Ordner)
 #   - Erzeugt docker-compose.yml (Navidrome, Syncthing, slskd) und startet sie
 #   - Richtet das naechtliche Zeitkapsel-Backup (navidrome-backup.db + *-JJJJ.m3u) ein
 #   - Richtet den automatischen MP3-Konverter (Systemd-Timer alle 5 Min.) ein
@@ -71,6 +73,11 @@ for var_name in "${REQUIRED_VARS[@]}"; do
   fi
 done
 
+if [[ "${NODE_ROLE}" != "admin" && "${NODE_ROLE}" != "kind" ]]; then
+  echo "[FEHLER] Ungueltiger Wert fuer NODE_ROLE: '${NODE_ROLE}' (erlaubt: admin | kind)"
+  exit 1
+fi
+
 # Sicherstellen, dass Musik- und Playlist-Pfade absolut sind (beginnen mit "/")
 for path_var in MUSIC_DIR PLAYLIST_DIR BACKUP_DB_FILE INSTALL_DIR; do
   if [[ "${!path_var}" != /* ]]; then
@@ -124,6 +131,10 @@ fi
 echo "[3/8] Lege Ordnerstruktur an..."
 mkdir -p "${INSTALL_DIR}" "${MUSIC_DIR}" "${PLAYLIST_DIR}" "${NAVIDROME_DATA_DIR}" "${SYNCTHING_CONFIG_DIR}"
 
+if [[ "${NODE_ROLE}" == "admin" ]]; then
+  mkdir -p "${MUSIC_DIR}/admin"
+fi
+
 if [[ "${ENABLE_SLSKD}" == "true" ]]; then
   mkdir -p "${SLSKD_APP_DIR}" "${SLSKD_INCOMPLETE_DIR}"
   chown -R "${PUID}:${PGID}" "${SLSKD_APP_DIR}" "${SLSKD_INCOMPLETE_DIR}"
@@ -135,11 +146,18 @@ chown -R "${PUID}:${PGID}" "${INSTALL_DIR}" "${MUSIC_DIR}" "${PLAYLIST_DIR}" "${
 if [[ "${ENABLE_SLSKD}" == "true" ]]; then
   echo "[4/8] Erzeuge optimierte slskd.yml (${SLSKD_CONFIG_FILE})..."
   mkdir -p "$(dirname "${SLSKD_CONFIG_FILE}")"
+
+  if [[ "${NODE_ROLE}" == "admin" ]]; then
+    SLSKD_INTERNAL_DOWNLOADS="/downloads/admin"
+  else
+    SLSKD_INTERNAL_DOWNLOADS="/downloads"
+  fi
+
   cat <<EOF > "${SLSKD_CONFIG_FILE}"
 # X-Playlist for Kids – Optimierte slskd-Konfiguration (automatisch erzeugt)
 directories:
   incomplete: /incomplete
-  downloads: /downloads
+  downloads: ${SLSKD_INTERNAL_DOWNLOADS}
 
 shares:
   directories:
@@ -678,6 +696,10 @@ if [[ "${ENABLE_SLSKD}" == "true" ]]; then
   echo "  slskd:           http://${IP_ADDR}:${SLSKD_WEB_PORT}  (P2P-Port: ${SLSKD_LISTEN_PORT})"
 fi
 echo "  Musikordner:     ${MUSIC_DIR}"
+if [[ "${NODE_ROLE}" == "admin" ]]; then
+  echo "  Admin-Downloads: ${MUSIC_DIR}/admin  (Share umfasst alle 4 Ordner unter ${MUSIC_DIR})"
+  echo "  Syncthing-Tipp:  Kinder-Ordner als /data/musik/kind1, kind2, kind3 annehmen"
+fi
 echo "  Playlist-Ordner: ${PLAYLIST_DIR}"
 echo "  DB-Backup:       ${BACKUP_DB_FILE}"
 if [[ "${ALLOW_CHILD_DELETE}" == "false" && "${NODE_ROLE}" == "kind" ]]; then
