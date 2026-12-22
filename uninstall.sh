@@ -20,11 +20,11 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENV_FILE="${SCRIPT_DIR}/.env"
 
-# Neutrale Standardwerte, falls .env bereits entfernt wurde
+# Einheitliche Standardwerte, falls .env bereits entfernt wurde
 INSTALL_DIR="/opt/playlist4kids"
 DOCKER_COMPOSE_FILE="/opt/playlist4kids/docker-compose.yml"
-MUSIC_DIR="/home/pi/soulseek/kind1"
-PLAYLIST_DIR="/home/pi/soulseek/kind1-playlist"
+MUSIC_DIR="/home/sysadmin/soulseek"
+PLAYLIST_DIR="/home/sysadmin/playlists"
 
 if [[ "${EUID}" -ne 0 ]]; then
   echo "[FEHLER] Bitte dieses DEINSTALLATIONS-Skript mit sudo ausfuehren: sudo bash uninstall.sh"
