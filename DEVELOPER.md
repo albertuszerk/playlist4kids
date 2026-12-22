@@ -1,0 +1,102 @@
+# Entwickler- & Technik-Dokumentation – X-Playlist for Kids
+
+[← Zurück zur Übersicht (README.md)](README.md) · [Hardware & Löten (HARDWARE.md)](HARDWARE.md) · [FAQ & Praxistipps (FAQ.md)](FAQ.md)
+
+Diese Datei dokumentiert die internen Mechanismen, Steuerungslogiken und Architektur-Entscheidungen von **X-Playlist for Kids** – ideal für Weiterentwicklung, Fehlersuche und Anpassungen.
+
+---
+
+## 1. Architektur- & Parameter-Prinzipien
+
+* **Strikt flache `.env`-Parameter:** In der `.env` dürfen keine verschachtelten Variablen (wie `${A}/${B}`) verwendet werden. Jeder Pfad und Wert steht vollständig im Klartext ab `/`. `setup.sh` bricht beim Start automatisch ab, falls ein `$` in einer Wertzuweisung oder ein relativer Pfad erkannt wird.
+* **Ein einziger Musikordner (`MUSIC_DIR`):** `slskd` (Download & Upload-Share), `Navidrome` (Read-Only-Bibliothek), `Syncthing` (Multi-Pi-Abgleich) und `mp3-converter.sh` greifen alle auf exakt denselben absoluten Pfad zu.
+* **Admin-Pi als Master-Archiv:** Der Admin-Pi (`pi-admin1`) verfügt über die **4- bis 5-fache microSD-Kapazität** gegenüber den Kinder-Pis und hält physisch die MP3-Sammlungen aller Kinder in getrennten Ordnern.
+* **Sichere Trennung bei Deinstallation:** `uninstall.sh` entfernt ausschliesslich Dienste, Container, Timer, Cronjobs, den WLAN-Fix und `/opt/playlist4kids` – `MUSIC_DIR` und `PLAYLIST_DIR` werden niemals gelöscht.
+
+---
+
+## 2. Bedienkonzept: Dreifachbelegung der 6 Tasten
+
+Die 6-Bit-Button-Leiste (gemeinsame Masse an **Pin 20**) wird über `hardware-ctrl.py` (`gpiozero`, interne Pull-Up-Widerstände, 50 ms Entprellzeit) ausgewertet. Jede der 6 Tasten unterscheidet **drei Auslösearten**:
+
+* **Einfachklick (kurz):** Wartezeit `0,45 s` für Doppelklick-Erkennung → startet **Playlist 1 bis 6**.
+* **Doppelklick (innerhalb `0,45 s`):** Startet **Playlist 7 bis 12**.
+* **Langes Drücken (`≥ 1,0 s` halten):** Löst **Sonderfunktionen** aus (z. B. Zufallsmix, Systemcheck, Kopieren/Abbrechen & microSD sicher auswerfen).
+
+| Taste (Platinenaufdruck) | Physischer Pin | BCM | Einfachklick | Doppelklick | Halten (`1 s`) |
+| :--- | :---: | :---: | :--- | :--- | :--- |
+| **K1 · `MODE`** | Pin 18 | `GPIO 24` | Playlist 1 | Playlist 7 | Sonderfunktion 1 (z. B. Modus / Zufallsmix) |
+| **K2 · `PLAY`** | Pin 22 | `GPIO 25` | Playlist 2 | Playlist 8 | Sonderfunktion 2 (z. B. Start / Kopier-Export) |
+| **K3 · `PREV`** | Pin 38 | `GPIO 20` | Playlist 3 | Playlist 9 | Sonderfunktion 3 (z. B. Favoriten-Mix) |
+| **K4 · `NEXT`** | Pin 16 | `GPIO 23` | Playlist 4 | Playlist 10 | Sonderfunktion 4 (z. B. Sync-Status prüfen) |
+| **K5 · `VOL-`** | Pin 15 | `GPIO 22` | Playlist 5 | Playlist 11 | Sonderfunktion 5 (z. B. Systemcheck) |
+| **K6 · `VOL+`** | Pin 13 | `GPIO 27` | Playlist 6 | Playlist 12 | Sonderfunktion 6 (z. B. Abbrechen & Auswerfen) |
+
+**Erweiterungspunkt im Code:** In `/opt/playlist4kids/hardware-ctrl.py` bündelt die Funktion `handle_action(slot, label, trigger_type)` alle Tastendrücke zentral. Dort lassen sich eigene Aktionen (z. B. Kopierskript auf USB-microSD oder Navidrome-/Subsonic-API-Aufrufe) direkt anbinden.
+
+---
+
+## 3. Piezo-Signaltöne & Status-LED-Zustände
+
+Da die Musikbox komplett ohne Bildschirm arbeitet, übernehmen das **aktive 3-Pin-Piezo-Modul** (`Pin 29` / `GPIO 5`) und die **grüne Status-LED** (`Pin 11` / `GPIO 17` über 330 Ω gegen `Pin 9` / `GND`) die komplette Benutzerführung.
+
+| Ereignis / Zustand | Status-LED (`GPIO 17`) | Piezo-Tonmuster (`GPIO 5`) | Funktion in `hardware-ctrl.py` |
+| :--- | :--- | :--- | :--- |
+| **Bootvorgang** | Aus *(Hardware-Pull-Down)* | Stumm | — |
+| **System bereit** | Leuchtet dauerhaft | 1× kurzer Bestätigungston (`120 ms`) | `signal_ready()` |
+| **Tastendruck erkannt** | Kurzes Aus-/Aufblinken (`80 ms`) | 1× kurzer Quittungston (`80 ms`) | `signal_ack()` |
+| **Aktion / Kopieren aktiv** | Langsames Blinken *(vorgesehen)* | Periodischer Fortschrittston *(optional)* | *(Erweiterung in `handle_action`)* |
+| **Erfolg / Karte bereit** | Dauerhaft an | 2× kurzer heller Bestätigungston *(vorgesehen)* | *(Erweiterung für USB-Export)* |
+| **Fehler / Warnung** | 2× schnelles Blinken | 2× deutlicher Warnton (`140 ms`) | `signal_warning()` |
+| **Dienst beendet** | Aus | Aus | `shutdown_handler()` |
+
+*Hinweis zu `PIEZO_ACTIVE_LOW`:* Manche 3-Pin-Piezo-Module sind Low-aktiv (sie piepen, sobald `I/O` auf `LOW` gezogen wird). Falls der Summer nach dem Start dauerhaft piept, in `.env` einfach `PIEZO_ACTIVE_LOW=true` setzen und `sudo systemctl restart playlist4kids-hw.service` ausführen.
+
+---
+
+## 4. Automatischer MP3-Konverter (`mp3-converter.sh`)
+
+Damit Offline-Kopfhörer mit microSD-Slot jeden Song abspielen können, läuft auf jedem Node der Systemd-Timer **`playlist4kids-mp3-converter.timer`** (alle **5 Minuten**, 2 Minuten nach Bootstart):
+
+1. **Parallelschutz (`flock`):** Verhindert über `/tmp/playlist4kids-mp3-converter.lock`, dass zwei Durchläufe gleichzeitig starten.
+2. **Schutz vor unvollständigen Dateien:** `find` sucht ausschliesslich Dateien mit `-mmin +2` (mindestens 2 Minuten unverändert) und ignoriert `.syncthing.*`, `*.tmp`, `*.part` und `.converting-*`.
+3. **Unterstützte Quellformate:** `.flac`, `.m4a`, `.ogg`, `.wav`, `.opus`, `.wma`, `.aac` (Gross-/Kleinschreibung egal).
+4. **Konvertierung (`ffmpeg`):** Wandelt mit niedriger CPU- und I/O-Priorität (`Nice=15`, `IOSchedulingClass=idle`) nach **320 kbps MP3** (`libmp3lame`, ID3v2.3 inkl. Metadaten) in eine versteckte Zieldatei `.converting-<name>.mp3`.
+5. **Atomarer Tausch:** Erst bei Rückgabecode `0` wird `.converting-<name>.mp3` auf `<name>.mp3` verschoben, mit `PUID:PGID` versehen und erst dann die Originaldatei gelöscht. Bei einem Fehler bleibt das Original vollständig erhalten.
+
+---
+
+## 5. Jahres-Zeitkapsel & Datenbank-Backup (`backup-zeitkapsel.py`)
+
+Der Cronjob `/etc/cron.d/playlist4kids-backup` (Standard: täglich `03:15 Uhr`) führt zwei Schritte aus:
+
+1. **Konsistenter SQLite-Snapshot:** Kopiert `NAVIDROME_DB_FILE` im laufenden Betrieb über die offizielle Python-`sqlite3.Connection.backup()`-API (kein Korruptionsrisiko bei offenen Schreibzugriffen) atomar nach `BACKUP_DB_FILE` (`navidrome-backup.db`).
+2. **Jahres-Zeitkapsel-Export (`<Playlistname>-<JJJJ>.m3u`):** Liest alle Playlisten direkt aus dem frischen Snapshot aus und schreibt für jede Playlist eine normierte `#EXTM3U`-Datei mit der vierstelligen Jahreszahl (`My-Fav-List-2026.m3u`).
+   * Innerhalb des laufenden Jahres wird dieselbe Jahresdatei atomar aktualisiert (tägliche Änderungen sichert die Cloud-Historie).
+   * Ab dem 1. Januar des Folgejahres entsteht automatisch `My-Fav-List-2027.m3u`; das Vorjahr bleibt dauerhaft unangetastet.
+
+---
+
+## 6. Interner Aufbau des `slskd.yml`-MODs
+
+`setup.sh` generiert `/opt/playlist4kids/slskd-app/slskd.yml` direkt aus den Werten der `.env`:
+
+* **Share-Mapping:** `MUSIC_DIR` wird im Container als `/downloads` gemountet und gleichzeitig unter dem neutralen Alias `[Musik]/downloads` für das Soulseek-Netzwerk freigegeben.
+* **Regex-Filter:** Schliesst `\.tmp$`, `\.part$`, `\.stfolder`, `\.stignore`, `\.syncthing\.`, `\.m3u$`, `\.db$` und `\.converting-` zuverlässig vom Upload-Index aus.
+* **Ressourcen-Schutz:** Begrenzt Upload-Slots (`3`), Upload-Bandbreite (`200 KiB/s`), tägliches Upload-Volumen (`2.000 MB`) und Download-Slots (`5`).
+* **P2P-Port:** Bindet exakt `SLSKD_LISTEN_PORT` (TCP & UDP 1:1 durchgereicht), damit mehrere Pis im selben Haushalt über fortlaufende Ports (`50301`–`50304`) sauber erreichbar bleiben.
+
+---
+
+## 7. Nützliche Diagnose- & Log-Befehle auf dem Raspberry Pi
+
+| Bereich | Befehl zum Prüfen |
+| :--- | :--- |
+| **Laufende Docker-Container** | `docker ps` |
+| **Logs eines Containers** | `docker logs --tail 50 playlist4kids-slskd` *(oder `-navidrome` / `-syncthing`)* |
+| **Hardware-Dienst (Tasten/LED/Piezo)** | `sudo systemctl status playlist4kids-hw.service` |
+| **Live-Log der Tastendrücke** | `sudo journalctl -u playlist4kids-hw.service -f` |
+| **MP3-Konverter Timer & Log** | `sudo systemctl status playlist4kids-mp3-converter.timer && sudo journalctl -u playlist4kids-mp3-converter.service -n 30` |
+| **Backup-Log (Zeitkapsel)** | `cat /var/log/playlist4kids-backup.log` |
+| **Backup manuell testen** | `set -a; source ~/playlist4kids/.env; set +a; sudo -E python3 /opt/playlist4kids/backup-zeitkapsel.py` |
+| **WLAN-Powersave-Status** | `cat /etc/NetworkManager/conf.d/99-wifi-powersave-off.conf` |
