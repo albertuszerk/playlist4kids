@@ -645,6 +645,26 @@ def sanitize_track_name(name: str) -> str:
     return cleaned[:100] or "track"
 
 
+def load_tracks_for_playlist_id(cur, pl_id: str):
+    rows = cur.execute(
+        """
+        SELECT mf.path
+        FROM playlist_tracks pt
+        JOIN media_file mf ON mf.id = pt.media_file_id
+        WHERE pt.playlist_id = ?
+        ORDER BY pt.id ASC
+        """,
+        (pl_id,),
+    ).fetchall()
+
+    files = []
+    for (rel_path,) in rows:
+        full_path = resolve_host_path(rel_path)
+        if os.path.isfile(full_path):
+            files.append(full_path)
+    return files
+
+
 def get_playlist_tracks_by_slot(slot_num: int):
     """Laedt Titel fuer Playlist-Slot 1..12 aus Navidrome (Nummernpraefix oder alphabetisch)."""
     if not os.path.isfile(NAVIDROME_DB_FILE):
@@ -672,29 +692,33 @@ def get_playlist_tracks_by_slot(slot_num: int):
                 return None, []
 
         pl_id, pl_name = chosen
-        rows = cur.execute(
-            """
-            SELECT mf.path
-            FROM playlist_tracks pt
-            JOIN media_file mf ON mf.id = pt.media_file_id
-            WHERE pt.playlist_id = ?
-            ORDER BY pt.id ASC
-            """,
-            (pl_id,),
-        ).fetchall()
+        return pl_name, load_tracks_for_playlist_id(cur, pl_id)
+    finally:
+        conn.close()
 
-        files = []
-        for (rel_path,) in rows:
-            full_path = resolve_host_path(rel_path)
-            if os.path.isfile(full_path):
-                files.append(full_path)
-        return pl_name, files
+
+def get_playlist_tracks_by_prefix(prefix: str):
+    """Laedt Titel einer Navidrome-Playlist anhand ihres Namenspraefixes (z. B. 'Mitlesen normal')."""
+    if not os.path.isfile(NAVIDROME_DB_FILE):
+        logging.warning("Navidrome-DB nicht gefunden: %s", NAVIDROME_DB_FILE)
+        return None, []
+
+    target_norm = re.sub(r"\s+", " ", prefix.strip()).lower()
+    conn = sqlite3.connect(f"file:{NAVIDROME_DB_FILE}?mode=ro", uri=True)
+    try:
+        cur = conn.cursor()
+        playlists = cur.execute("SELECT id, name FROM playlist ORDER BY name ASC").fetchall()
+        for pl_id, pl_name in playlists:
+            name_norm = re.sub(r"\s+", " ", (pl_name or "").strip()).lower()
+            if name_norm.startswith(target_norm):
+                return pl_name, load_tracks_for_playlist_id(cur, pl_id)
+        return None, []
     finally:
         conn.close()
 
 
 def get_starred_tracks():
-    """Laedt in Navidrome mit Stern markierte Titel."""
+    """Laedt in Navidrome mit Herz/Stern markierte Titel."""
     if not os.path.isfile(NAVIDROME_DB_FILE):
         return []
     conn = sqlite3.connect(f"file:{NAVIDROME_DB_FILE}?mode=ro", uri=True)
@@ -928,46 +952,43 @@ def handle_action(slot: int, label: str, trigger_type: str) -> None:
 
     elif trigger_type == "hold":
         if slot == 1:
-            logging.info("Taste 1 Halten -> Zufallsmix (%d Titel)", MAX_RANDOM_TRACKS)
+            logging.info("Taste 1 Halten -> AUTO MIX (%d zufaellige Titel)", MAX_RANDOM_TRACKS)
             all_mp3 = collect_all_mp3s()
             random.shuffle(all_mp3)
             threading.Thread(
                 target=copy_tracks_to_sd,
-                args=("Zufallsmix", all_mp3[:MAX_RANDOM_TRACKS]),
+                args=("AUTO MIX", all_mp3[:MAX_RANDOM_TRACKS]),
                 daemon=True,
             ).start()
         elif slot == 2:
-            logging.info("Taste 2 Halten -> Neueste %d Titel", MAX_RANDOM_TRACKS)
+            logging.info("Taste 2 Halten -> AUTO NEU (neueste %d Titel)", MAX_RANDOM_TRACKS)
             all_mp3 = collect_all_mp3s()
             all_mp3.sort(key=lambda p: os.path.getmtime(p), reverse=True)
             threading.Thread(
                 target=copy_tracks_to_sd,
-                args=("Neueste Titel", all_mp3[:MAX_RANDOM_TRACKS]),
+                args=("AUTO NEU", all_mp3[:MAX_RANDOM_TRACKS]),
                 daemon=True,
             ).start()
         elif slot == 3:
-            logging.info("Taste 3 Halten -> Navidrome-Favoriten")
+            logging.info("Taste 3 Halten -> AUTO HERZ (Navidrome-Favoriten)")
             favs = get_starred_tracks()
-            threading.Thread(target=copy_tracks_to_sd, args=("Favoriten", favs), daemon=True).start()
+            threading.Thread(target=copy_tracks_to_sd, args=("AUTO HERZ", favs), daemon=True).start()
         elif slot == 4:
-            usb_parts = find_usb_partitions()
-            if len(usb_parts) == 1:
-                logging.info("SD-Check OK: Genau eine USB-microSD erkannt (%s)", usb_parts[0][0])
-                signal_success()
-            elif len(usb_parts) > 1:
-                detected = ", ".join(p[0] for p in usb_parts)
-                logging.warning("SD-Check FEHLER: Mehrere USB-Speichermedien erkannt (%s)!", detected)
+            logging.info("Taste 4 Halten -> Playlist 'Mitlesen normal'")
+            pl_name, tracks = get_playlist_tracks_by_prefix("Mitlesen normal")
+            if not pl_name:
+                logging.warning("Keine Playlist mit Praefix 'Mitlesen normal' gefunden.")
                 signal_warning()
-            else:
-                logging.warning("SD-Check: Keine USB-microSD eingesteckt.")
-                signal_warning()
+                return
+            threading.Thread(target=copy_tracks_to_sd, args=(pl_name, tracks), daemon=True).start()
         elif slot == 5:
-            ok = os.path.isdir(MUSIC_DIR) and os.path.isfile(NAVIDROME_DB_FILE)
-            logging.info("Systemcheck: MUSIC_DIR & Navidrome-DB -> %s", "OK" if ok else "FEHLER")
-            if ok:
-                signal_success()
-            else:
+            logging.info("Taste 5 Halten -> Playlist 'Mitlesen langsam'")
+            pl_name, tracks = get_playlist_tracks_by_prefix("Mitlesen langsam")
+            if not pl_name:
+                logging.warning("Keine Playlist mit Praefix 'Mitlesen langsam' gefunden.")
                 signal_warning()
+                return
+            threading.Thread(target=copy_tracks_to_sd, args=(pl_name, tracks), daemon=True).start()
 
 
 class MultiClickButton:
