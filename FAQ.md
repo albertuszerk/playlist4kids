@@ -22,6 +22,8 @@ Hier findest du bewährte Tricks aus der Praxis, Netzwerkgrundlagen (Port-Forwar
 12. [Wie schütze ich die Musiksammlung vor versehentlichem Löschen?](#12-wie-schütze-ich-die-musiksammlung-vor-versehentlichem-löschen)
 13. [Wie kommen die Lieder auf die Offline-Kopfhörer?](#13-wie-kommen-die-lieder-auf-die-offline-kopfhörer)
 14. [Was tun, wenn ein bestimmtes Album gar nicht auffindbar ist?](#14-was-tun-wenn-ein-bestimmtes-album-gar-nicht-auffindbar-ist)
+15. [Wie müssen die Playlisten in Navidrome benannt werden? (Beschriftungs-How-to)](#15-wie-müssen-die-playlisten-in-navidrome-benannt-werden-beschriftungs-how-to)
+16. [Schreibtisch-Grundplatten (90x30 mm) als SVG-Download](#16-schreibtisch-grundplatten-90x30-mm-als-svg-download)
 
 ---
 
@@ -247,8 +249,8 @@ Zusätzlich landen alle MP3-Sammlungen der Kinder physisch auf dem grösser dime
 Offline-Bluetooth-Kopfhörer mit eingebautem **microSD-Kartenslot** machen Musik komplett unabhängig von Smartphone, WLAN und Bildschirm:
 
 1. Kinder-microSD-Karte per USB-Kartenleser an den Pi (oder PC) stecken.
-2. Die gewünschten Ordner oder Playlisten auf die Karte kopieren (dank automatischem MP3-Konverter liegen bereits alle Titel als kompatible MP3-Dateien vor).
-3. Karte sicher auswerfen, direkt in den Slot am Kopfhörer stecken und einschalten – fertig.
+2. Die gewünschte Taste auf der Schreibtisch-Grundplatte drücken (die Karte wird geprüft, geleert, in exakter Reihenfolge bespielt und automatisch sicher ausgeworfen – dank automatischem MP3-Konverter liegen bereits alle Titel als kompatible MP3-Dateien vor).
+3. Sobald der doppelte Bestätigungston ertönt, die Karte aus dem Leser ziehen, direkt in den Slot am Kopfhörer stecken und einschalten – fertig.
 
 ---
 
@@ -258,3 +260,41 @@ Falls ein gewünschtes Album trotz Songtitel-Such-Trick und abendlicher Suche ni
 
 * **DRM-frei kaufen & herunterladen:** Plattformen wie **Bandcamp**, **Qobuz** oder **7digital** bieten Alben und einzelne Songs komplett ohne Kopierschutz als MP3 an – einmal geladen, gehören sie dauerhaft in euren lokalen Musikordner.
 * **Gratis-Tipp Bibliothek:** Viele Gemeinde- und Stadtbibliotheken verleihen Musik- und Hörspiel-CDs kostenlos oder gegen eine kleine Jahresgebühr. Einmal sauber als MP3 eingelesen, landen sie direkt auf dem Pi.
+
+---
+
+## 15. Wie müssen die Playlisten in Navidrome benannt werden? (Beschriftungs-How-to)
+
+Auf der Schreibtisch-Grundplatte sieht jedes Kind auf einen Blick, wie eine Playlist in **Navidrome** heissen muss – es gilt eine einfache Regel: **Der Name beginnt mit der Zahl oder dem Begriff von der Taste; alles dahinter ist frei wählbar** *(Gross-/Kleinschreibung spielt keine Rolle)*.
+
+| Taste & Druckart | Aufdruck auf Grundplatte | Wie die Playlist in Navidrome heissen muss | Beispiel in Navidrome |
+| :--- | :---: | :--- | :--- |
+| **K1–K6 (1× kurz)** | `1…` bis `6…` | Beginnt mit der Zahl `1`–`6` (oder `01`–`06`) | `5 Party` oder `05 Lieblingslieder` |
+| **K1–K6 (2× kurz)** | `7…` bis `12…` | Beginnt mit der Zahl `7`–`12` (oder `07`–`12`) | `11 Autofahrt` oder `07 Einschlafen` |
+| **K1 (1 s halten)** | `AUTO MIX` *(gestrichelt)* | **Keine Playlist nötig** – der Pi wählt automatisch 50 zufällige MP3s | — |
+| **K2 (1 s halten)** | `AUTO NEU` *(gestrichelt)* | **Keine Playlist nötig** – der Pi wählt automatisch die 50 neuesten MP3s | — |
+| **K3 (1 s halten)** | `AUTO ♥` *(gestrichelt)* | **Keine Playlist nötig** – in Navidrome einfach bei den Lieblingssongs auf das **Herz-Symbol (♥)** klicken | — |
+| **K4 (1 s halten)** | `"Mitlesen normal"` | Beginnt mit `Mitlesen normal` *(z. B. für vorbereitete Leseübungen in normalem Tempo)* | `Mitlesen normal` oder `Mitlesen normal - Buch` |
+| **K5 (1 s halten)** | `"Mitlesen langsam"` | Beginnt mit `Mitlesen langsam` *(z. B. für vorbereitete Leseübungen in langsamem Tempo)* | `Mitlesen langsam` oder `Mitlesen langsam - Blatt 4` |
+| **K6 (1 s halten)** | `RAUS` | **Keine Playlist nötig** – bricht das Kopieren ab und wirft die microSD sicher aus | — |
+
+> **Tipp zu den Leseübungen (`Mitlesen normal` & `Mitlesen langsam`):** Der Raspberry Pi verändert die Abspielgeschwindigkeit der MP3-Dateien **nicht** selbst. Die beiden Geschwindigkeiten werden im Vorfeld am PC vorbereitet und als separate MP3s in den beiden Playlisten abgelegt – durch die gleiche Vorsilbe `Mitlesen ...` stehen sie in Navidrome sauber direkt untereinander.
+
+---
+
+## 16. Schreibtisch-Grundplatten (90x30 mm) als SVG-Download
+
+Für das 6-Button-Modul (`56 × 15 mm`, Lochdistanz `50 mm`, `Ø 3 mm`) und den USB-C-microSD-Kartenleser stehen **6 massstabsgetreue Vektor-Vorlagen (`90 × 30 mm`)** zum direkten Download bereit – ideal für den Farbdruck auf einer 3-mm-Aluplatte oder als Laminiervorlage:
+
+| Theme | Stil | Direkt-Download (`.svg`) |
+| :--- | :--- | :--- |
+| **Classic** | Schlichtes Dunkelblau, hoher Kontrast | [grundplatte-90x30mm-classic.svg](images/grundplatte-90x30mm-classic.svg) |
+| **Kids** | Verspielt mit Klangwellen, Konfetti & Sternen | [grundplatte-90x30mm-kids.svg](images/grundplatte-90x30mm-kids.svg) |
+| **Greifvögel** | Abendhimmel über den Alpen mit segelnden Greifvögeln | [grundplatte-90x30mm-greifvoegel.svg](images/grundplatte-90x30mm-greifvoegel.svg) |
+| **Schlumpfig** | Comic-Stil mit Wolken, Wiesen, Pilzhäuschen & Zipfelmütze | [grundplatte-90x30mm-schlumpfig.svg](images/grundplatte-90x30mm-schlumpfig.svg) |
+| **Weltraum** | Galaxie mit Sternenfeld, Ringplanet & Rakete | [grundplatte-90x30mm-weltraum.svg](images/grundplatte-90x30mm-weltraum.svg) |
+| **Dschungel** | Tropengrün mit Blattsilhouetten & gelber Blüte | [grundplatte-90x30mm-dschungel.svg](images/grundplatte-90x30mm-dschungel.svg) |
+
+**Druck- & Inkscape-Tipps:**
+1. **Schriften in Pfade umwandeln:** Vor der Weitergabe an die Druckerei die SVG-Datei in Inkscape öffnen, alles markieren (`Strg+A`) und **Pfad → Objekt in Pfad umwandeln** ausführen, damit jede Schrift exakt positioniert bleibt.
+2. **Bohrlöcher (`hilfslinien-bohrung`):** Die Umrisse des 6-Button-Moduls und die beiden `Ø 3 mm`-Bohrlöcher (Abstand `50 mm`) liegen in einer eigenen SVG-Gruppe und können in Inkscape je nach Bedarf als Bohrschablone mitgedruckt oder vor dem Druck ausgeblendet werden.
