@@ -24,24 +24,29 @@ Diese Datei dokumentiert die internen Mechanismen, Steuerungslogiken und Archite
 
 ---
 
-## 2. Bedienkonzept: Dreifachbelegung der 6 Tasten
+## 2. Bedienkonzept & microSD-Kopierlogik (`hardware-ctrl.py`)
 
 Die 6-Bit-Button-Leiste (gemeinsame Masse an **Pin 20**) wird über `hardware-ctrl.py` (`gpiozero`, interne Pull-Up-Widerstände, 50 ms Entprellzeit) ausgewertet. Jede der 6 Tasten unterscheidet **drei Auslösearten**:
 
-* **Einfachklick (kurz):** Wartezeit `0,45 s` für Doppelklick-Erkennung → startet **Playlist 1 bis 6**.
-* **Doppelklick (innerhalb `0,45 s`):** Startet **Playlist 7 bis 12**.
-* **Langes Drücken (`≥ 1,0 s` halten):** Löst **Sonderfunktionen** aus (z. B. Zufallsmix, Systemcheck, Kopieren/Abbrechen & microSD sicher auswerfen).
+* **Einfachklick (`1×`):** Wartezeit `0,45 s` für Doppelklick-Erkennung → kopiert **Playlist `1…` bis `6…`** auf die USB-microSD.
+* **Doppelklick (`2×` innerhalb `0,45 s`):** Kopiert **Playlist `7…` bis `12…`** auf die USB-microSD.
+* **Langes Drücken (`1 s` halten):** Löst **Automatik- oder Mitlese-Funktionen** sowie das sichere Auswerfen aus.
 
-| Taste (Platinenaufdruck) | Physischer Pin | BCM | Einfachklick | Doppelklick | Halten (`1 s`) |
+| Taste (Platinenaufdruck) | Physischer Pin | BCM | Einfachklick (`1×`) | Doppelklick (`2×`) | Halten (`1 s`) |
 | :--- | :---: | :---: | :--- | :--- | :--- |
-| **K1 · `MODE`** | Pin 18 | `GPIO 24` | Playlist 1 | Playlist 7 | Sonderfunktion 1 (z. B. Modus / Zufallsmix) |
-| **K2 · `PLAY`** | Pin 22 | `GPIO 25` | Playlist 2 | Playlist 8 | Sonderfunktion 2 (z. B. Start / Kopier-Export) |
-| **K3 · `PREV`** | Pin 38 | `GPIO 20` | Playlist 3 | Playlist 9 | Sonderfunktion 3 (z. B. Favoriten-Mix) |
-| **K4 · `NEXT`** | Pin 16 | `GPIO 23` | Playlist 4 | Playlist 10 | Sonderfunktion 4 (z. B. Sync-Status prüfen) |
-| **K5 · `VOL-`** | Pin 15 | `GPIO 22` | Playlist 5 | Playlist 11 | Sonderfunktion 5 (z. B. Systemcheck) |
-| **K6 · `VOL+`** | Pin 13 | `GPIO 27` | Playlist 6 | Playlist 12 | Sonderfunktion 6 (z. B. Abbrechen & Auswerfen) |
+| **K1 · `MODE`** | Pin 18 | `GPIO 24` | Playlist `1…` | Playlist `7…` | **`AUTO MIX`** (50 zufällige MP3s aus `MUSIC_DIR`) |
+| **K2 · `PLAY`** | Pin 22 | `GPIO 25` | Playlist `2…` | Playlist `8…` | **`AUTO NEU`** (50 zuletzt hinzugefügte MP3s) |
+| **K3 · `PREV`** | Pin 38 | `GPIO 20` | Playlist `3…` | Playlist `9…` | **`AUTO ♥`** (Navidrome-Favoriten / Herz am Song) |
+| **K4 · `NEXT`** | Pin 16 | `GPIO 23` | Playlist `4…` | Playlist `10…` | **`"Mitlesen normal"`** (Navidrome-Playlist-Präfix) |
+| **K5 · `VOL-`** | Pin 15 | `GPIO 22` | Playlist `5…` | Playlist `11…` | **`"Mitlesen langsam"`** (Navidrome-Playlist-Präfix) |
+| **K6 · `VOL+`** | Pin 13 | `GPIO 27` | Playlist `6…` | Playlist `12…` | **`RAUS`** (Kopieren abbrechen & microSD sicher auswerfen) |
 
-**Erweiterungspunkt im Code:** In `/opt/playlist4kids/hardware-ctrl.py` bündelt die Funktion `handle_action(slot, label, trigger_type)` alle Tastendrücke zentral. Dort lassen sich eigene Aktionen (z. B. Kopierskript auf USB-microSD oder Navidrome-/Subsonic-API-Aufrufe) direkt anbinden.
+### Sicherheitsmechanismen beim microSD-Export
+
+* **System-microSD-Schutz:** `find_usb_partitions()` schliesst interne `mmcblk`-Geräte sowie System-Mounts (`/`, `/boot`, `/boot/firmware`, `/home`, `/opt`, `/mnt`) kategorisch aus.
+* **Strikte 1-Karten-Regel:** Stecken versehentlich **zwei oder mehr** USB-Kartenleser bzw. USB-Speicher gleichzeitig am Pi, bricht `copy_tracks_to_sd()` vor jedem Mount- oder Löschvorgang sofort mit dem Standard-Warnton ab.
+* **Speicherprüfung vor dem Löschen:** Erst wenn die gewählte Playlist Titel enthält und inklusive `32 MB` Sicherheitsreserve auf die microSD passt, wird der alte Inhalt gelöscht.
+* **Reihenfolge & sicheres Aushängen:** Alle Dateien erhalten das Präfix `001_`, `002_`, ... für einfache FAT32-Offline-Kopfhörer; abschliessend laufen immer `sync` und `umount`.
 
 ---
 
@@ -53,10 +58,11 @@ Da die Musikbox komplett ohne Bildschirm arbeitet, übernehmen das **aktive 3-Pi
 | :--- | :--- | :--- | :--- |
 | **Bootvorgang** | Aus *(Hardware-Pull-Down)* | Stumm | — |
 | **System bereit** | Leuchtet dauerhaft | 1× kurzer Bestätigungston (`120 ms`) | `signal_ready()` |
-| **Tastendruck erkannt** | Kurzes Aus-/Aufblinken (`80 ms`) | 1× kurzer Quittungston (`80 ms`) | `signal_ack()` |
-| **Aktion / Kopieren aktiv** | Langsames Blinken *(vorgesehen)* | Periodischer Fortschrittston *(optional)* | *(Erweiterung in `handle_action`)* |
-| **Erfolg / Karte bereit** | Dauerhaft an | 2× kurzer heller Bestätigungston *(vorgesehen)* | *(Erweiterung für USB-Export)* |
-| **Fehler / Warnung** | 2× schnelles Blinken | 2× deutlicher Warnton (`140 ms`) | `signal_warning()` |
+| **Tastendruck erkannt** | Kurzes Aus-/Aufblinken (`70 ms`) | 1× kurzer Quittungston (`70 ms`) | `signal_ack()` |
+| **Kopiervorgang aktiv** | Langsames Blinken (`400 ms`) | Stumm | `start_busy_blink()` |
+| **Export fertig / Karte bereit** | Dauerhaft an | 2× kurzer heller Bestätigungston (`90 ms`) | `signal_success()` |
+| **Abbruch / Ausgeworfen (`RAUS`)** | Dauerhaft an | 1× längerer Ton (`250 ms`) | `signal_eject()` |
+| **Fehler / Warnung** | 2× schnelles Blinken | 2× deutlicher Warnton (`180 ms`) | `signal_warning()` |
 | **Dienst beendet** | Aus | Aus | `shutdown_handler()` |
 
 *Hinweis zu `PIEZO_ACTIVE_LOW`:* Manche 3-Pin-Piezo-Module sind Low-aktiv (sie piepen, sobald `I/O` auf `LOW` gezogen wird). Falls der Summer nach dem Start dauerhaft piept, in `.env` einfach `PIEZO_ACTIVE_LOW=true` setzen und `sudo systemctl restart playlist4kids-hw.service` ausführen.
