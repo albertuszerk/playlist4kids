@@ -536,6 +536,7 @@ PIEZO_ACTIVE_LOW = os.environ.get("PIEZO_ACTIVE_LOW", "false").lower() == "true"
 GPIO_STATUS_LED = int(os.environ.get("GPIO_STATUS_LED", "17"))
 
 MOUNT_POINT = "/mnt/playlist4kids-sd"
+PROTECTED_MOUNTS = {"/", "/boot", "/boot/firmware", "/home", "/opt", "/mnt"}
 DOUBLE_CLICK_WINDOW = 0.45
 HOLD_SECONDS = 1.0
 MAX_RANDOM_TRACKS = 50
@@ -726,8 +727,9 @@ def collect_all_mp3s():
     return mp3s
 
 
-def find_usb_partition():
-    """Findet die erste angeschlossene USB-microSD-Partition (ignoriert System-SD mmcblk0)."""
+def find_usb_partitions():
+    """Findet alle angeschlossenen USB-microSD-Partitionen (ignoriert mmcblk & System-Mounts)."""
+    found = []
     try:
         res = subprocess.run(
             ["lsblk", "-J", "-o", "NAME,PATH,TYPE,RM,TRAN,MOUNTPOINT,FSTYPE"],
@@ -738,7 +740,7 @@ def find_usb_partition():
         data = json.loads(res.stdout)
     except Exception as exc:
         logging.error("lsblk-Abfrage fehlgeschlagen: %s", exc)
-        return None, None
+        return found
 
     for dev in data.get("blockdevices", []):
         name = dev.get("name", "")
@@ -749,14 +751,17 @@ def find_usb_partition():
             continue
 
         children = dev.get("children") or []
-        for child in children:
-            if child.get("type") == "part" and child.get("path"):
-                return child.get("path"), child.get("mountpoint")
+        if children:
+            # Systemlaufwerk ueber USB schuetzen (falls ein Kind-Mount / oder /boot ist)
+            if any((c.get("mountpoint") in PROTECTED_MOUNTS) for c in children):
+                continue
+            for child in children:
+                if child.get("type") == "part" and child.get("path"):
+                    found.append((child.get("path"), child.get("mountpoint")))
+        elif dev.get("fstype") and dev.get("path") and dev.get("mountpoint") not in PROTECTED_MOUNTS:
+            found.append((dev.get("path"), dev.get("mountpoint")))
 
-        if dev.get("fstype") and dev.get("path"):
-            return dev.get("path"), dev.get("mountpoint")
-
-    return None, None
+    return found
 
 
 def unmount_sd(mount_path: str) -> None:
@@ -778,11 +783,21 @@ def copy_tracks_to_sd(label: str, track_files) -> None:
         signal_warning()
         return
 
-    dev_path, existing_mount = find_usb_partition()
-    if not dev_path:
+    usb_parts = find_usb_partitions()
+    if len(usb_parts) == 0:
         logging.warning("Keine USB-microSD-Karte erkannt!")
         signal_warning()
         return
+    if len(usb_parts) > 1:
+        detected = ", ".join(p[0] for p in usb_parts)
+        logging.error(
+            "Mehrere USB-Speichermedien gleichzeitig erkannt (%s) – aus Sicherheitsgruenden abgebrochen!",
+            detected,
+        )
+        signal_warning()
+        return
+
+    dev_path, existing_mount = usb_parts[0]
 
     with copy_lock:
         if copy_in_progress:
@@ -802,7 +817,7 @@ def copy_tracks_to_sd(label: str, track_files) -> None:
             mounted_by_us = True
             logging.info("USB-microSD %s gemountet unter %s", dev_path, MOUNT_POINT)
 
-        if not os.path.ismount(mount_path) or mount_path in ("/", "/home", "/opt", "/mnt"):
+        if not os.path.ismount(mount_path) or mount_path in PROTECTED_MOUNTS:
             raise RuntimeError(f"Ungueltiger Mountpoint: {mount_path}")
 
         total_bytes = sum(os.path.getsize(f) for f in track_files)
@@ -871,9 +886,9 @@ def abort_and_eject() -> None:
     logging.info("Sonderfunktion: Abbrechen & microSD sicher auswerfen.")
     abort_event.set()
     time.sleep(0.3)
-    dev_path, existing_mount = find_usb_partition()
-    if existing_mount:
-        unmount_sd(existing_mount)
+    for _dev_path, existing_mount in find_usb_partitions():
+        if existing_mount:
+            unmount_sd(existing_mount)
     if os.path.ismount(MOUNT_POINT):
         unmount_sd(MOUNT_POINT)
     stop_busy_blink()
@@ -935,10 +950,14 @@ def handle_action(slot: int, label: str, trigger_type: str) -> None:
             favs = get_starred_tracks()
             threading.Thread(target=copy_tracks_to_sd, args=("Favoriten", favs), daemon=True).start()
         elif slot == 4:
-            dev_path, _mp = find_usb_partition()
-            if dev_path:
-                logging.info("SD-Check OK: USB-microSD erkannt (%s)", dev_path)
+            usb_parts = find_usb_partitions()
+            if len(usb_parts) == 1:
+                logging.info("SD-Check OK: Genau eine USB-microSD erkannt (%s)", usb_parts[0][0])
                 signal_success()
+            elif len(usb_parts) > 1:
+                detected = ", ".join(p[0] for p in usb_parts)
+                logging.warning("SD-Check FEHLER: Mehrere USB-Speichermedien erkannt (%s)!", detected)
+                signal_warning()
             else:
                 logging.warning("SD-Check: Keine USB-microSD eingesteckt.")
                 signal_warning()
