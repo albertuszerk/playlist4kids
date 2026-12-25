@@ -74,6 +74,30 @@ Jeder Kinder-Node (und auf Wunsch auch der Admin-Pi) läuft auf einem **Raspberr
 
 > Alle exakten SVG-Lötschemen, die geprüfte GPIO-Pinbelegung und die Einkaufsliste findest du in der **[Hardware- & Lötanleitung (HARDWARE.md)](HARDWARE.md)**.
 
+### 5. Schreibtisch-Grundplatten (150 × 65 mm, 9 Themes & Alu-Sammelbogen)
+
+Für die intuitive Bedienung auf dem Schreibtisch stehen **9 kindgerechte Vektor-Vorlagen (`150 × 65 mm`)** bereit – optimiert für den Direktdruck auf **3 mm Alu-Dibond (matt laminiert)**:
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="images/grundplatte-150x65mm-01-greifvogel.svg">
+        <img src="images/grundplatte-150x65mm-01-greifvogel.svg" alt="Grundplatte Theme 01 – Greifvogel" width="100%" />
+      </a>
+      <br /><sub><b>01 – Greifvogel (Alpenhimmel)</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="images/grundplatte-150x65mm-04-classic.svg">
+        <img src="images/grundplatte-150x65mm-04-classic.svg" alt="Grundplatte Theme 04 – Classic" width="100%" />
+      </a>
+      <br /><sub><b>04 – Classic (Dunkelblau / Tech)</b></sub>
+    </td>
+  </tr>
+</table>
+
+* **Alle 9 Einzel-Themes (`/images/`):** [01 Greifvogel](images/grundplatte-150x65mm-01-greifvogel.svg) · [02 Ozean](images/grundplatte-150x65mm-02-ozean.svg) · [03 Blumenwiese](images/grundplatte-150x65mm-03-blumenwiese.svg) · [04 Classic](images/grundplatte-150x65mm-04-classic.svg) · [05 Dschungel](images/grundplatte-150x65mm-05-dschungel.svg) · [06 Garten](images/grundplatte-150x65mm-06-garten.svg) · [07 Märchenwald](images/grundplatte-150x65mm-07-maerchenwald.svg) · [08 Kids](images/grundplatte-150x65mm-08-kids.svg) · [09 Konzert](images/grundplatte-150x65mm-09-konzert.svg)
+* **Druckfertiger Alu-Dibond-Sammelbogen (alle 9 Themes auf `456 × 201 mm` + 3 mm Beschnitt = `462 × 207 mm`):** [grundplatten-sammelbogen-462x207mm.pdf](images/grundplatten-sammelbogen-462x207mm.pdf) | [grundplatten-sammelbogen-462x207mm.svg](images/grundplatten-sammelbogen-462x207mm.svg) *(Details zu Bohrmassen & Zuschnitt siehe [HARDWARE.md](HARDWARE.md) und [FAQ.md](FAQ.md))*
+
 ---
 
 ## Konfiguration, Kindersicherheit & Langzeit-Archiv
@@ -182,8 +206,8 @@ Weitere Einblicke in Alltag, Technik und Praxistipps rund um **X-Playlist for Ki
 
 ## Weiterführende Dokumentation
 
-* **[HARDWARE.md](HARDWARE.md)** – Einkaufsliste, exakte Pinbelegung, 6-Bit-Tastenleiste, 3-Pin-Piezo, Status-LED und alle 4 SVG-Lötschemen
-* **[FAQ.md](FAQ.md)** – VPN-Zugriff, Router Port-Forwarding & `canyouseeme.org`, `slskd.yml`-MOD, MP3-Konverter, Such-Trick, WLAN-Fix und Swapfile für Pi Zero 2 W
+* **[HARDWARE.md](HARDWARE.md)** – Einkaufsliste, exakte Pinbelegung, 6-Bit-Tastenleiste, 3-Pin-Piezo, Status-LED, Alu-Grundplatte (`150 × 65 mm`) und alle 4 SVG-Lötschemen
+* **[FAQ.md](FAQ.md)** – VPN-Zugriff, Router Port-Forwarding & `canyouseeme.org`, `slskd.yml`-MOD, MP3-Konverter, Such-Trick, WLAN-Fix, Swapfile und alle 9 Grundplatten-Themes
 * **[DEVELOPER.md](DEVELOPER.md)** – Technische Architektur, 3-fach-Belegung der 6 Tasten, Piezo-Signaltöne, LED-Zustände und Skript-Interna
 
 ---
