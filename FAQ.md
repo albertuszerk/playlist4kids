@@ -23,7 +23,8 @@ Hier findest du bewährte Tricks aus der Praxis, Netzwerkgrundlagen (Port-Forwar
 13. [Wie kommen die Lieder auf die Offline-Kopfhörer?](#13-wie-kommen-die-lieder-auf-die-offline-kopfhörer)
 14. [Was tun, wenn ein bestimmtes Album gar nicht auffindbar ist?](#14-was-tun-wenn-ein-bestimmtes-album-gar-nicht-auffindbar-ist)
 15. [Wie müssen die Playlisten in Navidrome benannt werden? (Beschriftungs-How-to)](#15-wie-müssen-die-playlisten-in-navidrome-benannt-werden-beschriftungs-how-to)
-16. [Schreibtisch-Grundplatten (90x30 mm) als SVG-Download](#16-schreibtisch-grundplatten-90x30-mm-als-svg-download)
+16. [Schreibtisch-Grundplatten (150 × 65 mm) & Alu-Sammelplatte](#16-schreibtisch-grundplatten-150--65-mm--alu-sammelplatte)
+17. [Warum leuchtet die grüne Status-LED im Standby nicht?](#17-warum-leuchtet-die-grüne-status-led-im-standby-nicht)
 
 ---
 
@@ -250,7 +251,7 @@ Offline-Bluetooth-Kopfhörer mit eingebautem **microSD-Kartenslot** machen Musik
 
 1. Kinder-microSD-Karte per USB-Kartenleser an den Pi (oder PC) stecken.
 2. Die gewünschte Taste auf der Schreibtisch-Grundplatte drücken (die Karte wird geprüft, geleert, in exakter Reihenfolge bespielt und automatisch sicher ausgeworfen – dank automatischem MP3-Konverter liegen bereits alle Titel als kompatible MP3-Dateien vor).
-3. Sobald der doppelte Bestätigungston ertönt, die Karte aus dem Leser ziehen, direkt in den Slot am Kopfhörer stecken und einschalten – fertig.
+3. Sobald der doppelte Bestätigungston ertönt (und die LED 3 Sekunden lang ruhig leuchtet), die Karte aus dem Leser ziehen, direkt in den Slot am Kopfhörer stecken und einschalten – fertig.
 
 ---
 
@@ -282,19 +283,36 @@ Auf der Schreibtisch-Grundplatte sieht jedes Kind auf einen Blick, wie eine Play
 
 ---
 
-## 16. Schreibtisch-Grundplatten (90x30 mm) als SVG-Download
+## 16. Schreibtisch-Grundplatten (150 × 65 mm) & Alu-Sammelplatte
 
-Für das 6-Button-Modul (`56 × 15 mm`, Lochdistanz `50 mm`, `Ø 3 mm`) und den USB-C-microSD-Kartenleser stehen **6 massstabsgetreue Vektor-Vorlagen (`90 × 30 mm`)** zum direkten Download bereit – ideal für den Farbdruck auf einer 3-mm-Aluplatte oder als Laminiervorlage:
+Für das 6-Button-Modul (`56 × 15 mm`, Lochdistanz `50 mm`, `Ø 3 mm`), die Status-LED (`Ø 8 mm`), die Kabeldurchführung (`Ø 7,5 mm`) und die magnetische Parkbucht **`MUSIK-TANK`** stehen **9 massstabsgetreue Vektor-Vorlagen (`150 × 65 mm`)** zum direkten Download bereit:
 
-| Theme | Stil | Direkt-Download (`.svg`) |
-| :--- | :--- | :--- |
-| **Classic** | Schlichtes Dunkelblau, hoher Kontrast | [grundplatte-90x30mm-classic.svg](images/grundplatte-90x30mm-classic.svg) |
-| **Kids** | Verspielt mit Klangwellen, Konfetti & Sternen | [grundplatte-90x30mm-kids.svg](images/grundplatte-90x30mm-kids.svg) |
-| **Greifvögel** | Abendhimmel über den Alpen mit segelnden Greifvögeln | [grundplatte-90x30mm-greifvoegel.svg](images/grundplatte-90x30mm-greifvoegel.svg) |
-| **Schlumpfig** | Comic-Stil mit Wolken, Wiesen, Pilzhäuschen & Zipfelmütze | [grundplatte-90x30mm-schlumpfig.svg](images/grundplatte-90x30mm-schlumpfig.svg) |
-| **Weltraum** | Galaxie mit Sternenfeld, Ringplanet & Rakete | [grundplatte-90x30mm-weltraum.svg](images/grundplatte-90x30mm-weltraum.svg) |
-| **Dschungel** | Tropengrün mit Blattsilhouetten & gelber Blüte | [grundplatte-90x30mm-dschungel.svg](images/grundplatte-90x30mm-dschungel.svg) |
+| # | Theme | Motiv | Direkt-Download (`.svg`) |
+| :---: | :--- | :--- | :--- |
+| **01** | **Alpenhimmel** | Greifvogel | [grundplatte-150x65mm-01-greifvogel.svg](images/grundplatte-150x65mm-01-greifvogel.svg) |
+| **02** | **Ozean** | Delfin | [grundplatte-150x65mm-02-ozean.svg](images/grundplatte-150x65mm-02-ozean.svg) |
+| **03** | **Blumenwiese** | Schmetterling | [grundplatte-150x65mm-03-blumenwiese.svg](images/grundplatte-150x65mm-03-blumenwiese.svg) |
+| **04** | **Classic Tech** | Kopfhörer | [grundplatte-150x65mm-04-classic.svg](images/grundplatte-150x65mm-04-classic.svg) |
+| **05** | **Dschungel** | Kolibri | [grundplatte-150x65mm-05-dschungel.svg](images/grundplatte-150x65mm-05-dschungel.svg) |
+| **06** | **Frühlingsgarten** | Marienkäfer | [grundplatte-150x65mm-06-garten.svg](images/grundplatte-150x65mm-06-garten.svg) |
+| **07** | **Märchenwald** | Schnecke | [grundplatte-150x65mm-07-maerchenwald.svg](images/grundplatte-150x65mm-07-maerchenwald.svg) |
+| **08** | **Kids Party** | Trommel | [grundplatte-150x65mm-08-kids.svg](images/grundplatte-150x65mm-08-kids.svg) |
+| **09** | **Konzertbühne** | Violine | [grundplatte-150x65mm-09-konzert.svg](images/grundplatte-150x65mm-09-konzert.svg) |
 
-**Druck- & Inkscape-Tipps:**
-1. **Schriften in Pfade umwandeln:** Vor der Weitergabe an die Druckerei die SVG-Datei in Inkscape öffnen, alles markieren (`Strg+A`) und **Pfad → Objekt in Pfad umwandeln** ausführen, damit jede Schrift exakt positioniert bleibt.
-2. **Bohrlöcher (`hilfslinien-bohrung`):** Die Umrisse des 6-Button-Moduls und die beiden `Ø 3 mm`-Bohrlöcher (Abstand `50 mm`) liegen in einer eigenen SVG-Gruppe und können in Inkscape je nach Bedarf als Bohrschablone mitgedruckt oder vor dem Druck ausgeblendet werden.
+### Alle 9 Themes auf einer 3-mm-Alu-Dibond-Sammelplatte drucken
+
+Statt einzelne Kleinplatten teuer anfertigen zu lassen, liegen alle 9 Themes fertig auf einem **3×3-Sammelbogen** für **3 mm Alu-Dibond mit mattem Schutzlaminat**:
+
+* **Druck-PDF (Schriften in Pfade, TrimBox gesetzt):** [grundplatten-sammelbogen-462x207mm.pdf](images/grundplatten-sammelbogen-462x207mm.pdf)
+* **Offenes Arbeits-SVG (für Inkscape):** [grundplatten-sammelbogen-462x207mm.svg](images/grundplatten-sammelbogen-462x207mm.svg)
+
+**Druck-, Säge- & Inkscape-Tipps:**
+1. **Bestellung bei der Druckerei (z. B. print24):** Rechteck-Endformat **`456 × 201 mm`** wählen (keine Freiform / keine `cutting line`). Die Druckdatei enthält bereits rundherum **3 mm Beschnitt** (`462 × 207 mm`).
+2. **Zuschneiden (nur 4 gerade Schnitte):** Zwischen benachbarten Themes liegt je `1,5 mm` Zusatzhintergrund (= exakt `3,0 mm` für das Sägeblatt). Ohne äussere Bildlinien bleiben kleinste Sägetoleranzen optisch unsichtbar und es entstehen keine weissen Blitzer.
+3. **Bohrhilfen (`hilfslinien-bohrung` / `hilfslinien-alle`):** Die Bohrmarkierungen sind als eigene Inkscape-Gruppe angelegt und auf dem Sammelbogen zum direkten Körnen mitgedruckt – nach der Montage verschwinden sie unter Schraubenköpfen, Modul und LED-Fassung.
+
+---
+
+## 17. Warum leuchtet die grüne Status-LED im Standby nicht?
+
+Das ist bewusst so programmiert: Im Kinderzimmer stört eine dauerhaft brennende LED beim Einschlafen. Die Status-LED bleibt deshalb im Ruhezustand (Standby) komplett **aus**. Sobald eine Taste gedrückt wird, blitzt sie kurz auf, blinkt während des Kopierens langsam und leuchtet nach erfolgreichem Export **3 Sekunden ruhig durch**, bevor sie sich automatisch wieder abschaltet.
