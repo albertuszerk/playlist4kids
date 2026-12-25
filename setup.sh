@@ -13,6 +13,7 @@
 #   - Richtet das naechtliche Zeitkapsel-Backup (navidrome-backup.db + *-JJJJ.m3u) ein
 #   - Richtet den automatischen MP3-Konverter (Systemd-Timer alle 5 Min.) ein
 #   - Richtet den GPIO-Dienst inkl. microSD-Kopierlogik (6-Bit-Leiste, Piezo, LED) ein
+#     * Status-LED im Standby AUS; 3s Dauerleuchten bei Erfolg, danach AUS
 # ==============================================================================
 
 set -euo pipefail
@@ -500,7 +501,7 @@ if [[ "${ENABLE_HARDWARE_CTRL}" == "true" ]]; then
 """
 X-Playlist for Kids – Hardware-Steuerung & microSD-Kopierlogik
 Bedienung ueber 6-Bit-Button-Leiste (Einfachklick, Doppelklick, 1s Halten),
-aktives 3-Pin-Piezo-Modul und gruene Status-LED.
+aktives 3-Pin-Piezo-Modul und gruene Status-LED (Standby = AUS).
 """
 
 import json
@@ -554,7 +555,7 @@ blink_thread = None
 
 
 # ------------------------------------------------------------------------------
-# Akustisches & optisches Feedback (Piezo + gruene Status-LED)
+# Akustisches & optisches Feedback (Piezo + gruene Status-LED, Standby = AUS)
 # ------------------------------------------------------------------------------
 def start_busy_blink() -> None:
     global blink_thread
@@ -575,7 +576,7 @@ def stop_busy_blink() -> None:
     if blink_thread and blink_thread.is_alive():
         blink_thread.join(timeout=1.0)
     blink_thread = None
-    status_led.on()
+    status_led.off()
 
 
 def signal_ready() -> None:
@@ -584,44 +585,48 @@ def signal_ready() -> None:
         piezo.on()
         time.sleep(0.12)
         piezo.off()
+        time.sleep(0.13)
+        status_led.off()
 
 
 def signal_ack() -> None:
     with feedback_lock:
-        status_led.off()
+        status_led.on()
         piezo.on()
         time.sleep(0.07)
         piezo.off()
-        time.sleep(0.05)
-        status_led.on()
+        status_led.off()
 
 
 def signal_success() -> None:
     with feedback_lock:
+        status_led.on()
         for _ in range(2):
             piezo.on()
             time.sleep(0.09)
             piezo.off()
             time.sleep(0.08)
-        status_led.on()
+        time.sleep(2.84)  # zusammen ca. 3 s Dauerleuchten nach Fertigstellung
+        status_led.off()
 
 
 def signal_eject() -> None:
     with feedback_lock:
+        status_led.on()
         piezo.on()
         time.sleep(0.25)
         piezo.off()
-        status_led.on()
+        status_led.off()
 
 
 def signal_warning() -> None:
     with feedback_lock:
         for _ in range(2):
-            status_led.off()
+            status_led.on()
             piezo.on()
             time.sleep(0.18)
             piezo.off()
-            status_led.on()
+            status_led.off()
             time.sleep(0.12)
 
 
