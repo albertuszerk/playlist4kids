@@ -21,8 +21,8 @@ Diese Anleitung beschreibt alle benötigten Bauteile (inkl. Einkaufsliste), die 
 | **Berührungsschutzgehäuse**<br>![Berührungsschutzgehäuse](images/icon-gehaeuse.svg) | Passendes Raspberry-Pi-Gehäuse mit GPIO-Zugang | 1× | Schützt die Platine im Kinderzimmer [t1p.de/hj58u](https://t1p.de/hj58u) |
 | **6-Bit-Button-Leiste**<br>![6-Bit-Button-Leiste](images/icon-button-leiste.svg) | 6-Tasten-Platine mit **7 Anschlüssen** (`GND` + `K1`–`K6`) | 1× | [t1p.de/43qgv](https://t1p.de/43qgv) |
 | **Aktives Piezo-Modul**<br>![Aktives Piezo-Modul](images/icon-piezo.svg) | **3-Pin-Summer-Modul** (`VCC`, `I/O`, `GND`), 3,3-V-tauglich | 1× | Akustische Rückmeldung (Tastendruck, Status, Warnung) [t1p.de/t5k26](https://t1p.de/t5k26) |
-| **Status-LED (grün)** | LED 5 mm (grün) + **330 Ω Vorwiderstand** (¼ W) | je 1× | Farbcode 4-Ring: Orange – Orange – Braun – Gold |
-| **Kabel & Isolierung** | Dupont-Steckbrücken / Litze (0,14–0,25 mm²), Schrumpfschlauch | Set | Alle freien Lötstellen sauber isolieren |
+| **Status-LED (grün)** | LED 5 mm (grün) + **330 Ω Vorwiderstand** (¼ W) + Einbaufassung (`Ø 8 mm`) | je 1× | Farbcode 4-Ring: Orange – Orange – Braun – Gold |
+| **Kabel & Isolierung** | Dupont-Steckbrücken / Cat.6-Patchkabel (8-adrig), Gummitülle (`Ø 7,5 mm`), Schrumpfschlauch | Set | Alle freien Lötstellen sauber isolieren |
 | **Offline-Kopfhörer**<br>![Offline-Kopfhörer](images/icon-kopfhoerer.svg) | Bluetooth-Kopfhörer mit **microSD-Kartenslot** | 1× pro Kind | Bildschirmfreies Hören ohne Handy & WLAN [t1p.de/plwd8](https://t1p.de/plwd8) (Kopfhörer) [t1p.de/do4yj](https://t1p.de/do4yj) (Musikbox) |
 | **Kinder-microSD-Karte** | 32 GB microSD-Karte (FAT32) | 1× pro Kind | Steckt direkt im Offline-Kopfhörer [t1p.de/1dd4l](https://t1p.de/1dd4l) |
 | **Kartenleser & Kabel** | USB-C-microSD-Kartenleser + USB-A-auf-USB-C-Kabel | 1× | Zum Kopieren der MP3-Playlisten am Pi [t1p.de/vfetz](https://t1p.de/vfetz) (Kartenleser) [t1p.de/0ycpl](https://t1p.de/0ycpl) (USB-Kabel) |
@@ -55,7 +55,7 @@ Alle Angaben gelten einheitlich für Raspberry Pi 3B, 3B+ und 4 (Draufsicht auf 
 | **3-Pin-Piezo-Modul** | `VCC` | **Pin 17** | `3,3 V` | Versorgungsspannung |
 | **3-Pin-Piezo-Modul** | `I/O` (Signal) | **Pin 29** | `GPIO 5` | Steuersignal für Signaltöne |
 | **3-Pin-Piezo-Modul** | `GND` | **Pin 30** | `GND` | Masse |
-| **Status-LED (grün)** | `+ Anode` (über **330 Ω**) | **Pin 11** | `GPIO 17` | Beim Booten standardmässig AUS (Pull-Down) |
+| **Status-LED (grün)** | `+ Anode` (über **330 Ω**) | **Pin 11** | `GPIO 17` | Beim Booten & im Standby AUS (kein Nachtlicht) |
 | **Status-LED (grün)** | `– Kathode` (abgeflacht) | **Pin 9** | `GND` | Direkt neben Pin 11 (2-Pin-Dupont passt direkt) |
 
 ---
@@ -72,7 +72,7 @@ Die 6 Tasten teilen sich auf der Platine bereits eine gemeinsame Masse-Leiterbah
 
 * **Einfachklick (kurz):** Startet Playlist 1 bis 6 (`K1` bis `K6`).
 * **Doppelklick:** Startet Playlist 7 bis 12.
-* **1 Sekunde halten:** Löst Sonderfunktionen aus (z. B. Zufallsmix, Systemcheck oder Abbrechen & Auswerfen – Details siehe [DEVELOPER.md](DEVELOPER.md)).
+* **1 Sekunde halten:** Löst Sonderfunktionen aus (`AUTO MIX`, `AUTO NEU`, `AUTO ♥`, `"Mitlesen normal"`, `"Mitlesen langsam"`, `RAUS` – Details siehe [DEVELOPER.md](DEVELOPER.md)).
 
 ---
 
@@ -82,19 +82,36 @@ Das Piezo-Modul wird direkt über drei Leitungen versorgt und angesteuert. Bei d
 
 ![Lötschema 3: 3-Pin-Piezo-Modul und Status-LED mit 330 Ohm](images/loetschema-3-piezo-led.svg)
 
-**Rückmeldung über Status-LED & Piezo:**
+**Kinderzimmertaugliche Rückmeldung über Status-LED & Piezo (Standby = AUS):**
 
 | Zustand | Status-LED (`GPIO 17`) | Piezo-Summer (`GPIO 5`) |
 | :--- | :--- | :--- |
 | **System startet** | Aus | Stumm |
-| **System bereit** | Leuchtet dauerhaft | Kurzer Bestätigungston |
-| **Tastendruck erkannt** | Kurzes Aufblinken | Kurzer Quittungston |
-| **Aktion / Sync aktiv** | Langsames Blinken | Stumm |
-| **Fehler / Warnung** | Schnelles Blinken | Doppelter Warnton |
+| **System bereit (Standby)** | **Aus** *(kein störendes Nachtlicht)* | 1× kurzer Bestätigungston beim Start |
+| **Tastendruck erkannt** | Kurzes Aufblitzen | 1× kurzer Quittungston |
+| **Aktion / Kopieren aktiv** | Langsames Blinken | Stumm |
+| **Export fertig / Karte bereit** | **3 s Dauerleuchten, danach Aus** | 2× kurzer Bestätigungston |
+| **Fehler / Warnung** | Schnelles Blinken, danach Aus | Doppelter Warnton |
 
 ---
 
-## 5. Kurz-Check vor dem ersten Einschalten
+## 5. Schreibtisch-Grundplatte (`150 × 65 mm`) & Alu-Sammelplatte
+
+Für den Kinderzimmer-Schreibtisch liegen **9 Themen-Grundplatten (`150 × 65 mm`)** sowie ein druckfertiger **3×3-Sammelbogen für 3 mm Alu-Dibond (matt laminiert)** im Ordner `/images/` bereit ([PDF](images/grundplatten-sammelbogen-462x207mm.pdf) | [SVG](images/grundplatten-sammelbogen-462x207mm.svg)).
+
+* **Bohrbild (`150 × 65 mm`):**
+  * **4× M3-Eckbohrungen (`Ø 3,0 mm`):** bei `(6/6)`, `(144/6)`, `(6/59)` und `(144/59 mm)` für ca. 10 mm hohe Abstandsbolzen (genug Luft unter der Platte für Kabel und Gummitülle).
+  * **6-Button-Modul (`Ø 3,0 mm`):** bei `(21/35)` und `(71/35 mm)` (exakt `50 mm` Lochabstand).
+  * **Kabeldurchführung (`Ø 7,5 mm`):** nach hinten bündig an die obere Modulkante verschoben (`46 / 31,25 mm`), von vorne praktisch unsichtbar. **Wichtig:** Nicht das ganze Cat.6-Kabel durch das Loch zwängen – Mantel unter der Platte absetzen und nur die **einzelnen Litzen** durch die Gummitülle führen.
+  * **Status-LED-Fassung (`Ø 8,0 mm`):** bei `(98 / 8,2 mm)` (`Ø 11 mm` Fassungs-Aussenrand).
+* **Sammelplatte drucken & sägen (`456 × 201 mm` Endformat / `462 × 207 mm` inkl. 3 mm Beschnitt):**
+  * Alle 9 Themes sind für ein **3-mm-Sägeblatt** angelegt (`150 + 3 + 150 + 3 + 150 = 456 mm`, `65 + 3 + 65 + 3 + 65 = 201 mm`) – **nur 4 gerade Trennschnitte** ohne äussere Bildlinie.
+  * Vor dem Sägen und Bohren die bedruckte Oberseite mit glattem Maler-Kreppband abkleben.
+* **Admin-Etikett (Unterseite):** Hostname, lokale IP und Ports (ohne Passwörter) gehören als wechselbares Etikett auf die **Unterseite** der Aluplatte – so bleibt die Front bei Routerwechseln zeitlos.
+
+---
+
+## 6. Kurz-Check vor dem ersten Einschalten
 
 1. **Sichtprüfung auf Kurzschlüsse:** Berühren sich benachbarte Pins am 40-Pin-Header oder blanke Drähte an der LED/am Widerstand?
 2. **Piezo-Spannung prüfen:** Sitzt `VCC` des Piezo-Moduls wirklich auf **Pin 17 (`3,3 V`)** und nicht versehentlich auf einem `5 V`-Pin (Pin 2 / Pin 4)?
