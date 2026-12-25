@@ -50,19 +50,19 @@ Die 6-Bit-Button-Leiste (gemeinsame Masse an **Pin 20**) wird über `hardware-ct
 
 ---
 
-## 3. Piezo-Signaltöne & Status-LED-Zustände
+## 3. Piezo-Signaltöne & Status-LED-Zustände (Standby = AUS)
 
-Da die Musikbox komplett ohne Bildschirm arbeitet, übernehmen das **aktive 3-Pin-Piezo-Modul** (`Pin 29` / `GPIO 5`) und die **grüne Status-LED** (`Pin 11` / `GPIO 17` über 330 Ω gegen `Pin 9` / `GND`) die komplette Benutzerführung.
+Da die Musikbox komplett ohne Bildschirm arbeitet, übernehmen das **aktive 3-Pin-Piezo-Modul** (`Pin 29` / `GPIO 5`) und die **grüne Status-LED** (`Pin 11` / `GPIO 17` über 330 Ω gegen `Pin 9` / `GND`) die komplette Benutzerführung. Für den kinderzimmertauglichen Betrieb bleibt die LED im Ruhezustand (Standby) konsequent **aus** – kein störendes Dauerlicht in der Nacht.
 
 | Ereignis / Zustand | Status-LED (`GPIO 17`) | Piezo-Tonmuster (`GPIO 5`) | Funktion in `hardware-ctrl.py` |
 | :--- | :--- | :--- | :--- |
 | **Bootvorgang** | Aus *(Hardware-Pull-Down)* | Stumm | — |
-| **System bereit** | Leuchtet dauerhaft | 1× kurzer Bestätigungston (`120 ms`) | `signal_ready()` |
-| **Tastendruck erkannt** | Kurzes Aus-/Aufblinken (`70 ms`) | 1× kurzer Quittungston (`70 ms`) | `signal_ack()` |
+| **System bereit (Standby)** | Kurzes Aufblitzen (`250 ms`), danach **Aus** | 1× kurzer Bestätigungston (`120 ms`) | `signal_ready()` |
+| **Tastendruck erkannt** | Kurzes Aufblitzen (`70 ms`), danach **Aus** | 1× kurzer Quittungston (`70 ms`) | `signal_ack()` |
 | **Kopiervorgang aktiv** | Langsames Blinken (`400 ms`) | Stumm | `start_busy_blink()` |
-| **Export fertig / Karte bereit** | Dauerhaft an | 2× kurzer heller Bestätigungston (`90 ms`) | `signal_success()` |
-| **Abbruch / Ausgeworfen (`RAUS`)** | Dauerhaft an | 1× längerer Ton (`250 ms`) | `signal_eject()` |
-| **Fehler / Warnung** | 2× schnelles Blinken | 2× deutlicher Warnton (`180 ms`) | `signal_warning()` |
+| **Export fertig / Karte bereit** | **3 s Dauerleuchten**, danach **Aus** | 2× kurzer heller Bestätigungston (`90 ms`) | `signal_success()` |
+| **Abbruch / Ausgeworfen (`RAUS`)** | Kurzes Aufblitzen (`250 ms`), danach **Aus** | 1× längerer Ton (`250 ms`) | `signal_eject()` |
+| **Fehler / Warnung** | 2× schnelles Blinken, danach **Aus** | 2× deutlicher Warnton (`180 ms`) | `signal_warning()` |
 | **Dienst beendet** | Aus | Aus | `shutdown_handler()` |
 
 *Hinweis zu `PIEZO_ACTIVE_LOW`:* Manche 3-Pin-Piezo-Module sind Low-aktiv (sie piepen, sobald `I/O` auf `LOW` gezogen wird). Falls der Summer nach dem Start dauerhaft piept, in `.env` einfach `PIEZO_ACTIVE_LOW=true` setzen und `sudo systemctl restart playlist4kids-hw.service` ausführen.
