@@ -97,15 +97,15 @@ Das Piezo-Modul wird direkt über drei Leitungen versorgt und angesteuert. Bei d
 
 ## 5. Schreibtisch-Grundplatte (`150 × 65 mm`) & Alu-Sammelplatte
 
-Für den Kinderzimmer-Schreibtisch liegen **9 Themen-Grundplatten (`150 × 65 mm`)** sowie ein druckfertiger **3×3-Sammelbogen für 3 mm Alu-Dibond (matt laminiert)** im Ordner `/images/` bereit ([PDF](images/grundplatten-sammelbogen-462x207mm.pdf) | [SVG](images/grundplatten-sammelbogen-462x207mm.svg)).
+Für den Kinderzimmer-Schreibtisch liegen **9 Themen-Grundplatten (`150 × 65 mm`)** sowie ein druckfertiger **3×3-Sammelbogen für 3 mm Alu-Dibond (matt laminiert)** im Ordner `/images/` bereit ([PDF](images/grundplatten-sammelbogen-464x209mm.pdf) | [SVG](images/grundplatten-sammelbogen-464x209mm.svg)).
 
 * **Bohrbild (`150 × 65 mm`):**
   * **4× M3-Eckbohrungen (`Ø 3,0 mm`):** bei `(6/6)`, `(144/6)`, `(6/59)` und `(144/59 mm)` für ca. 10 mm hohe Abstandsbolzen (genug Luft unter der Platte für Kabel und Gummitülle).
   * **6-Button-Modul (`Ø 3,0 mm`):** bei `(21/35)` und `(71/35 mm)` (exakt `50 mm` Lochabstand).
   * **Kabeldurchführung (`Ø 7,5 mm`):** nach hinten bündig an die obere Modulkante verschoben (`46 / 31,25 mm`), von vorne praktisch unsichtbar. **Wichtig:** Nicht das ganze Cat.6-Kabel durch das Loch zwängen – Mantel unter der Platte absetzen und nur die **einzelnen Litzen** durch die Gummitülle führen.
   * **Status-LED-Fassung (`Ø 8,0 mm`):** bei `(98 / 8,2 mm)` (`Ø 11 mm` Fassungs-Aussenrand).
-* **Sammelplatte drucken & sägen (`456 × 201 mm` Endformat / `462 × 207 mm` inkl. 3 mm Beschnitt):**
-  * Alle 9 Themes sind für ein **3-mm-Sägeblatt** angelegt (`150 + 3 + 150 + 3 + 150 = 456 mm`, `65 + 3 + 65 + 3 + 65 = 201 mm`) – **nur 4 gerade Trennschnitte** ohne äussere Bildlinie.
+* **Sammelplatte drucken & sägen (`458 × 203 mm` Endformat / `464 × 209 mm` inkl. 3 mm Beschnitt):**
+  * Alle 9 Themes sind für ein **3-mm-Sägeblatt inkl. je 0,5 mm Nachschliff** (= **4 mm Fuge**: `150 + 4 + 150 + 4 + 150 = 458 mm`, `65 + 4 + 65 + 4 + 65 = 203 mm`) angelegt – **nur 4 gerade Trennschnitte** ohne äussere Bildlinie.
   * Vor dem Sägen und Bohren die bedruckte Oberseite mit glattem Maler-Kreppband abkleben.
 * **Admin-Etikett (Unterseite):** Hostname, lokale IP und Ports (ohne Passwörter) gehören als wechselbares Etikett auf die **Unterseite** der Aluplatte – so bleibt die Front bei Routerwechseln zeitlos.
 
