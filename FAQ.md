@@ -287,6 +287,23 @@ Auf der Schreibtisch-Grundplatte sieht jedes Kind auf einen Blick, wie eine Play
 
 Für das 6-Button-Modul (`56 × 15 mm`, Lochdistanz `50 mm`, `Ø 3 mm`), die Status-LED (`Ø 8 mm`), die Kabeldurchführung (`Ø 7,5 mm`) und die magnetische Parkbucht **`MUSIK-TANK`** stehen **9 massstabsgetreue Vektor-Vorlagen (`150 × 65 mm`)** zum direkten Download bereit:
 
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="images/grundplatte-150x65mm-02-ozean.svg">
+        <img src="images/grundplatte-150x65mm-02-ozean.svg" alt="Grundplatte Theme 02 – Ozean (Delfin)" width="100%" />
+      </a>
+      <br /><sub><b>02 – Ozean (Delfin)</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="images/grundplatte-150x65mm-05-dschungel.svg">
+        <img src="images/grundplatte-150x65mm-05-dschungel.svg" alt="Grundplatte Theme 05 – Dschungel (Kolibri)" width="100%" />
+      </a>
+      <br /><sub><b>05 – Dschungel (Kolibri)</b></sub>
+    </td>
+  </tr>
+</table>
+
 | # | Theme | Motiv | Direkt-Download (`.svg`) |
 | :---: | :--- | :--- | :--- |
 | **01** | **Alpenhimmel** | Greifvogel | [grundplatte-150x65mm-01-greifvogel.svg](images/grundplatte-150x65mm-01-greifvogel.svg) |
@@ -301,14 +318,16 @@ Für das 6-Button-Modul (`56 × 15 mm`, Lochdistanz `50 mm`, `Ø 3 mm`), die Sta
 
 ### Alle 9 Themes auf einer 3-mm-Alu-Dibond-Sammelplatte drucken
 
-Statt einzelne Kleinplatten teuer anfertigen zu lassen, liegen alle 9 Themes fertig auf einem **3×3-Sammelbogen** für **3 mm Alu-Dibond mit mattem Schutzlaminat**:
+Statt einzelne Kleinplatten teuer anfertigen zu lassen, liegen alle 9 Themes fertig auf einem **3×3-Sammelbogen** für **3 mm Alu-Dibond mit mattem Schutzlaminat** – kalkuliert für ein **`3,0 mm`**-Sägeblatt mit positivem Spanwinkel inkl. **`0,5 mm`** Nachschliff-Reserve pro innerer Schnittkante (`4,0 mm` Mittelfuge):
 
-* **Druck-PDF (Schriften in Pfade, TrimBox gesetzt):** [grundplatten-sammelbogen-462x207mm.pdf](images/grundplatten-sammelbogen-462x207mm.pdf)
-* **Offenes Arbeits-SVG (für Inkscape):** [grundplatten-sammelbogen-462x207mm.svg](images/grundplatten-sammelbogen-462x207mm.svg)
+![Abstrakte Segmenten-Zeichnung: Endformat 458 × 203 mm (Druckdatei 464 × 209 mm inkl. 3 mm Beschnitt)](images/grundplatten-sammelbogen-464x209mm-schema.svg)
+
+* **Druck-PDF (Schriften in Pfade, TrimBox `458 × 203 mm`):** [grundplatten-sammelbogen-464x209mm.pdf](images/grundplatten-sammelbogen-464x209mm.pdf)
+* **Offenes Arbeits-SVG (für Inkscape):** [grundplatten-sammelbogen-464x209mm.svg](images/grundplatten-sammelbogen-464x209mm.svg)
 
 **Druck-, Säge- & Inkscape-Tipps:**
-1. **Bestellung bei der Druckerei (z. B. print24):** Rechteck-Endformat **`456 × 201 mm`** wählen (keine Freiform / keine `cutting line`). Die Druckdatei enthält bereits rundherum **3 mm Beschnitt** (`462 × 207 mm`).
-2. **Zuschneiden (nur 4 gerade Schnitte):** Zwischen benachbarten Themes liegt je `1,5 mm` Zusatzhintergrund (= exakt `3,0 mm` für das Sägeblatt). Ohne äussere Bildlinien bleiben kleinste Sägetoleranzen optisch unsichtbar und es entstehen keine weissen Blitzer.
+1. **Bestellung bei der Druckerei (z. B. print24):** Rechteck-Endformat **`458 × 203 mm`** wählen (keine Freiform / keine `cutting line`). Die Druckdatei enthält bereits rundherum **3 mm Beschnitt** (`464 × 209 mm`).
+2. **Zuschneiden & Nachschleifen (nur 4 gerade Schnitte):** Zwischen benachbarten Themes liegt je **`2,0 mm`** Zusatzhintergrund (= **`4,0 mm`** Fuge: `3,0 mm` Sägeblatt + je `0,5 mm` Reserve zum Nachschleifen/Polieren). Ohne äussere Bildlinien bleiben kleinste Toleranzen optisch unsichtbar und es entstehen keine weissen Blitzer.
 3. **Bohrhilfen (`hilfslinien-bohrung` / `hilfslinien-alle`):** Die Bohrmarkierungen sind als eigene Inkscape-Gruppe angelegt und auf dem Sammelbogen zum direkten Körnen mitgedruckt – nach der Montage verschwinden sie unter Schraubenköpfen, Modul und LED-Fassung.
 
 ---
