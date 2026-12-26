@@ -96,7 +96,7 @@ Für die intuitive Bedienung auf dem Schreibtisch stehen **9 kindgerechte Vektor
 </table>
 
 * **Alle 9 Einzel-Themes (`/images/`):** [01 Greifvogel](images/grundplatte-150x65mm-01-greifvogel.svg) · [02 Ozean](images/grundplatte-150x65mm-02-ozean.svg) · [03 Blumenwiese](images/grundplatte-150x65mm-03-blumenwiese.svg) · [04 Classic](images/grundplatte-150x65mm-04-classic.svg) · [05 Dschungel](images/grundplatte-150x65mm-05-dschungel.svg) · [06 Garten](images/grundplatte-150x65mm-06-garten.svg) · [07 Märchenwald](images/grundplatte-150x65mm-07-maerchenwald.svg) · [08 Kids](images/grundplatte-150x65mm-08-kids.svg) · [09 Konzert](images/grundplatte-150x65mm-09-konzert.svg)
-* **Druckfertiger Alu-Dibond-Sammelbogen (alle 9 Themes auf `456 × 201 mm` + 3 mm Beschnitt = `462 × 207 mm`):** [grundplatten-sammelbogen-462x207mm.pdf](images/grundplatten-sammelbogen-462x207mm.pdf) | [grundplatten-sammelbogen-462x207mm.svg](images/grundplatten-sammelbogen-462x207mm.svg) *(Details zu Bohrmassen & Zuschnitt siehe [HARDWARE.md](HARDWARE.md) und [FAQ.md](FAQ.md))*
+* **Druckfertiger Alu-Dibond-Sammelbogen (alle 9 Themes auf `458 × 203 mm` + 3 mm Beschnitt = `464 × 209 mm`):** [grundplatten-sammelbogen-464x209mm.pdf](images/grundplatten-sammelbogen-464x209mm.pdf) | [grundplatten-sammelbogen-464x209mm.svg](images/grundplatten-sammelbogen-464x209mm.svg) *(Details zu Bohrmassen & Zuschnitt siehe [HARDWARE.md](HARDWARE.md) und [FAQ.md](FAQ.md))*
 
 ---
 
